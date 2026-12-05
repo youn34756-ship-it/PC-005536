@@ -1227,9 +1227,8 @@ theorem rowRoot_bigO (A : ℝ → Matrix m n ℂ)
     IsBigO.fun_sum fun j _ => (hA i j).norm_left
   refine (IsBigO.of_norm_le ?_).trans hsum
   intro t
-  rw [Real.norm_of_nonneg (Real.sqrt_nonneg _),
-    Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ => norm_nonneg _)]
   unfold rowL2
+  rw [Real.norm_of_nonneg (Real.sqrt_nonneg _)]
   apply (Real.sqrt_le_iff).2
   constructor
   · exact Finset.sum_nonneg fun _ _ => norm_nonneg _
@@ -1257,7 +1256,7 @@ theorem gramEntry_hasDerivAt (B : ℝ → Matrix m n ℂ) (C : Matrix m n ℂ)
   have h := HasDerivAt.fun_sum (u := Finset.univ)
     (fun j _ => (hB i j).mul (hB k j).star)
   simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply, gramRate,
-    Matrix.add_apply, Finset.sum_add_distrib] using h
+    Matrix.add_apply, Finset.sum_add_distrib, Pi.mul_apply] using h
 
 theorem gramRate_diag_re (B C : Matrix m n ℂ) (i : m) :
     (gramRate B C i i).re = 2 * ∑ j, (C i j * star (B i j)).re := by
@@ -1360,7 +1359,8 @@ theorem gramEntropy_hasDerivAt (B : ℝ → Matrix m n ℂ) (C : Matrix m n ℂ)
           by_cases hk : k = i
           · subst k
             simpa [A] using hdiff j
-          · simp [A, hk]
+          · simpa only [A, Matrix.of_apply, if_neg hk] using
+              (isBigO_zero (𝓝 (0 : ℝ)) (fun t : ℝ => t) : (fun _ : ℝ => (0 : ℂ)) =O[𝓝 0] (fun t : ℝ => t))
         have hh := rowRoot_bigO A hA i
         simpa [A, rowL2, hmEq] using hh
       have hf00 : (∑ j, w i 0 j * (p 0 j * Real.log (p 0 j))) = 0 := by
@@ -1443,7 +1443,11 @@ theorem ampEvolve_hasDerivAt (H : Matrix (m × n) (m × n) ℂ) (A : Matrix m n 
     simp [K, smul_smul, mul_comm]
   change HasDerivAt (fun t : ℝ => ampAct (NormedSpace.exp ((t : ℂ) • K)) A i j)
     (ampAct K A i j) 0 at hR
-  simpa [hsc, K, ampAct_smul, ampEvolve, Matrix.smul_apply, smul_eq_mul] using hR
+  have hd : ampAct K A i j = -Complex.I * ampAct H A i j := by
+    change ampAct ((-Complex.I) • H) A i j = _
+    rw [ampAct_smul, Matrix.smul_apply, smul_eq_mul]
+  simp only [hsc, hd] at hR
+  exact hR
 
 theorem ampEvolve_unitary (H : Matrix (m × n) (m × n) ℂ)
     (hH : H.IsHermitian) (t : ℝ) :
@@ -1463,9 +1467,13 @@ theorem ampEvolve_unitary (H : Matrix (m × n) (m × n) ℂ)
   change (NormedSpace.exp K)ᴴ * NormedSpace.exp K = 1 ∧
     NormedSpace.exp K * (NormedSpace.exp K)ᴴ = 1
   rw [hs]
+  have hb (x : Matrix (m × n) (m × n) ℂ) :
+      x ∈ Metric.eball 0 (NormedSpace.expSeries ℂ (Matrix (m × n) (m × n) ℂ)).radius := by
+    rw [NormedSpace.expSeries_radius_eq_top, Metric.mem_eball]
+    exact edist_lt_top _ _
   constructor
-  · rw [← NormedSpace.exp_add_of_commute (Commute.refl K).neg_left, neg_add_cancel, NormedSpace.exp_zero]
-  · rw [← NormedSpace.exp_add_of_commute (Commute.refl K).neg_right, add_neg_cancel, NormedSpace.exp_zero]
+  · rw [← NormedSpace.exp_add_of_commute_of_mem_ball (𝕂 := ℂ) (Commute.refl K).neg_left (hb (-K)) (hb K), neg_add_cancel, NormedSpace.exp_zero]
+  · rw [← NormedSpace.exp_add_of_commute_of_mem_ball (𝕂 := ℂ) (Commute.refl K).neg_right (hb K) (hb (-K)), add_neg_cancel, NormedSpace.exp_zero]
 
 theorem unitary_mulVec_norm (U : Matrix k k ℂ) (hU : Uᴴ * U = 1)
     (hU' : U * Uᴴ = 1) (v : EuclideanSpace ℂ k) :
@@ -1866,8 +1874,8 @@ theorem vonNeumann_crossover_sublogarithmic :
     ext i j
     simp [H, extendByIdentity, PC005536Research.blockLift, e, Prod.mk.injEq]
   have hHn : ‖H‖ ≤ 1 := by
-    rw [he, PC005536Research.blockLift_norm_le]
-    exact hop
+    rw [he]
+    exact (PC005536Research.blockLift_norm_le V e).trans hop
   have hHH : H.IsHermitian := by
     apply Matrix.IsHermitian.ext
     intro i j
