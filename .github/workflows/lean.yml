@@ -1,4 +1,4 @@
-name: Lean auxiliary proof (not official milestone)
+name: PC-005536 Lean build and target axiom audit
 on:
   push:
     paths:
@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 jobs:
-  auxiliary:
+  lean:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,4 +21,32 @@ jobs:
           test: false
           lint: false
       - run: lake build ScalarCrossover
-      - run: lake env lean lean/ScalarCrossover.lean
+      - name: Check the standalone submission file
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p submission
+          cp lean/ScalarCrossover.lean submission/Solution.lean
+          lake env lean submission/Solution.lean | tee lean-verification.log
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          log = Path("lean-verification.log").read_text()
+          target = "PC005536.vonNeumann_crossover_sublogarithmic"
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          matches = re.findall(r"'" + re.escape(target) + r"' depends on axioms: \[([^\]]*)\]", log)
+          if not matches:
+              if f"'{target}' does not depend on any axioms" not in log:
+                  raise SystemExit("Missing final-theorem axiom audit")
+          else:
+              actual = {a.strip() for a in matches[-1].split(",") if a.strip()}
+              if actual - allowed:
+                  raise SystemExit(f"Unexpected axiom dependency: {actual - allowed}")
+          print("Local build and final theorem axiom audit passed; official comparator not run.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PC-005536-verified-local-Solution
+          path: |
+            submission/Solution.lean
+            lean-verification.log
