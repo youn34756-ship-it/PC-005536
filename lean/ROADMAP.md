@@ -1,3 +1,27 @@
+# Lean verification status
+
+## Complete local formalization of the registered target
+
+The exact registered theorem `PC005536.vonNeumann_crossover_sublogarithmic` is proved in [submission/Solution.lean](../submission/Solution.lean). The source development file is `ScalarCrossover.lean`.
+
+The successful [GitHub Actions run 47567186028](https://github.com/youn34756-ship-it/PC-005536/actions/runs/47567186028) used Lean 4.35.0 and Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`. Both `lake build ScalarCrossover` and independent compilation of the standalone `submission/Solution.lean` succeeded. The final axiom audit reports exactly:
+
+```text
+'PC005536.vonNeumann_crossover_sublogarithmic' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+The submitted source is identical to the successfully checked blob `39fd7ac0fa1519985dc416bfd8138fdf3e4479ad`. The source fingerprint for the official definitions and statement also matches the uploaded challenge: `7b339fb1bded6ba5b3b66e3161d24662fe08a4a24afcdb9fcb1688c105d434d7`. Reproduce this source check with `python scripts/check_registered_source.py submission/Solution.lean`.
+
+The proof includes arbitrary finite ancillas, Schmidt decomposition and diagonal overlaps, compression bounds, the rank-deficient entropy derivative, exact matrix exponential evolution and normalization, strip interpolation and the explicit uniform `4 sqrt(log d)` bound. No proof placeholders or extra axioms remain.
+
+## Remaining acceptance step
+
+The original verifier's `lake comparator` in the official Physlib/bubblewrap environment has not been run. The local environment lacks `/opt/lean-env`. The local Lean pass is not a claim of an official A/L4 result. Use the original, unchanged task verifier with `submission/Solution.lean`. The full analytic Rényi theorem and matching lower bounds in PROOF.md go beyond the registered formal target and have not been formalized.
+
+## Development history
+
+<details><summary>Earlier incomplete CI attempts</summary>
+
 # Lean verification status and remaining work
 
 The registered target is `PC005536.vonNeumann_crossover_sublogarithmic` in the official `Challenge.lean`, for all finite local ancillas and normalized amplitude matrices. The target asserts existence of the right entropy derivative and its epsilon-log(d) bound. Do not change the official definitions or weaken the target.
@@ -49,3 +73,6 @@ for the actual entropyAlongEvolution including rank-deficient states;
 assemble the exact official theorem in submission/Solution.lean; run
 the official comparator and audit its axiom dependency. No official
 milestone or submission is claimed.
+
+
+</details>
