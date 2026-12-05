@@ -312,4 +312,139 @@ theorem finiteCompressionDerivative (x : ι → ℝ) (M : ι → ι → ℂ) (g 
 #print axioms finiteCompressionDerivative
 end FiniteCompression
 
+
+section MatrixBridge
+open scoped BigOperators Matrix Matrix.Norms.L2Operator InnerProductSpace
+open Matrix
+
+variable {ι p q m : Type*}
+variable [Fintype ι] [DecidableEq ι]
+variable [Fintype p] [DecidableEq p]
+variable [Fintype q] [DecidableEq q]
+variable [Fintype m] [DecidableEq m]
+
+/-- An isometric embedding cannot increase the Euclidean operator norm. -/
+theorem orthonormalColumns_norm_le_one (E : Matrix p ι ℂ)
+    (hE : Eᴴ * E = 1) : ‖E‖ ≤ 1 := by
+  have h := Matrix.l2_opNorm_conjTranspose_mul_self E
+  rw [hE] at h
+  have h1 : ‖(1 : Matrix ι ι ℂ)‖ ≤ 1 := by
+    rw [← Matrix.diagonal_one, Matrix.l2_opNorm_diagonal]
+    exact (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun i => by simp
+  nlinarith [norm_nonneg E]
+
+theorem compress_norm_le_one (E : Matrix p ι ℂ) (H : Matrix p p ℂ)
+    (hE : Eᴴ * E = 1) (hH : ‖H‖ ≤ 1) : ‖Eᴴ * H * E‖ ≤ 1 := by
+  have he := orthonormalColumns_norm_le_one E hE
+  calc
+    ‖Eᴴ * H * E‖ ≤ ‖Eᴴ * H‖ * ‖E‖ := Matrix.l2_opNorm_mul _ _
+    _ ≤ (‖Eᴴ‖ * ‖H‖) * ‖E‖ :=
+      mul_le_mul_of_nonneg_right (Matrix.l2_opNorm_mul _ _) (norm_nonneg _)
+    _ ≤ 1 := by
+      rw [Matrix.l2_opNorm_conjTranspose]
+      calc
+        ‖E‖ * ‖H‖ * ‖E‖ ≤ (1 : ℝ) * 1 * 1 := by gcongr
+        _ = 1 := by norm_num
+
+theorem hermitian_row_bound_of_col (M : Matrix ι ι ℂ) (g : ℝ)
+    (hM : M.IsHermitian) (hcol : ∀ j, ∑ i, ‖M i j‖ ≤ g) :
+    ∀ i, ∑ j, ‖M i j‖ ≤ g := by
+  intro i
+  calc
+    (∑ j, ‖M i j‖) = ∑ j, ‖M j i‖ := by
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [← hM.apply i j, norm_star]
+    _ ≤ g := hcol i
+
+theorem quadratic_form_norm_le_one (M : Matrix ι ι ℂ) (hM : ‖M‖ ≤ 1)
+    (u : ι → ℂ) (hu : ∑ i, ‖u i‖ ^ 2 = 1) :
+    ‖∑ i, ∑ j, (starRingEnd ℂ) (u i) * M i j * u j‖ ≤ 1 := by
+  let v : EuclideanSpace ℂ ι := (EuclideanSpace.equiv ι ℂ).symm u
+  let w : EuclideanSpace ℂ ι := (EuclideanSpace.equiv ι ℂ).symm (M *ᵥ v)
+  have hv_sq : ‖v‖ ^ 2 = 1 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    exact hu
+  have hv : ‖v‖ = 1 := by nlinarith [norm_nonneg v]
+  have hw : ‖w‖ ≤ 1 := by
+    have h := Matrix.l2_opNorm_mulVec M v
+    change ‖w‖ ≤ ‖M‖ * ‖v‖ at h
+    rwa [hv, mul_one] at h
+  calc
+    ‖∑ i, ∑ j, (starRingEnd ℂ) (u i) * M i j * u j‖ =
+        ‖⟪v, w⟫_ℂ‖ := by
+      congr 1
+      rw [EuclideanSpace.inner_eq_star_dotProduct]
+      change (∑ i, ∑ j, (starRingEnd ℂ) (u i) * M i j * u j) =
+        ∑ i, (∑ j, M i j * u j) * star (u i)
+      simp_rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro i _
+      apply Finset.sum_congr rfl
+      intro j _
+      change star (u i) * M i j * u j = M i j * u j * star (u i)
+      ring
+    _ ≤ ‖v‖ * ‖w‖ := norm_inner_le_norm v w
+    _ ≤ 1 := by simpa [hv] using hw
+
+/-- Identity on ancillary factors, allowing any regrouping of the indices. -/
+noncomputable def blockLift (V : Matrix p p ℂ) (e : m ≃ p × q) : Matrix m m ℂ :=
+  fun i j => if (e i).2 = (e j).2 then V (e i).1 (e j).1 else 0
+
+theorem blockLift_mulVec (V : Matrix p p ℂ) (e : m ≃ p × q)
+    (x : m → ℂ) (i : p) (j : q) :
+    (blockLift V e *ᵥ x) (e.symm (i,j)) =
+      (V *ᵥ (fun k => x (e.symm (k,j)))) i := by
+  classical
+  change (∑ l : m, blockLift V e (e.symm (i,j)) l * x l) =
+    ∑ k : p, V i k * x (e.symm (k,j))
+  rw [← Equiv.sum_comp e.symm (fun l : m => blockLift V e (e.symm (i,j)) l * x l)]
+  simp [blockLift, Fintype.sum_prod_type, ite_mul, eq_comm]
+
+theorem blockLift_norm_le (V : Matrix p p ℂ) (e : m ≃ p × q) :
+    ‖blockLift V e‖ ≤ ‖V‖ := by
+  classical
+  let K := blockLift V e
+  change ‖K‖ ≤ ‖V‖
+  rw [← Matrix.l2_opNorm_toEuclideanCLM]
+  refine (Matrix.toEuclideanCLM K).opNorm_le_bound (norm_nonneg V) ?_
+  intro x
+  let y : EuclideanSpace ℂ m := Matrix.toEuclideanCLM K x
+  change ‖y‖ ≤ ‖V‖ * ‖x‖
+  apply (sq_le_sq₀ (norm_nonneg y) (mul_nonneg (norm_nonneg V) (norm_nonneg x))).mp
+  rw [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+  have hs (j : q) :
+      (∑ i : p, ‖(V *ᵥ (fun k => x (e.symm (k,j)))) i‖ ^ 2) ≤
+        ‖V‖ ^ 2 * ∑ i : p, ‖x (e.symm (i,j))‖ ^ 2 := by
+    let z : EuclideanSpace ℂ p :=
+      (EuclideanSpace.equiv p ℂ).symm (fun k => x (e.symm (k,j)))
+    let w : EuclideanSpace ℂ p := (EuclideanSpace.equiv p ℂ).symm (V *ᵥ z)
+    have hw : ‖w‖ ≤ ‖V‖ * ‖z‖ := Matrix.l2_opNorm_mulVec V z
+    have hw2 := (sq_le_sq₀ (norm_nonneg w)
+      (mul_nonneg (norm_nonneg V) (norm_nonneg z))).mpr hw
+    rw [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq] at hw2
+    exact hw2
+  have hy (i : m) : y i = (K *ᵥ x) i := by
+    change (WithLp.ofLp (Matrix.toEuclideanCLM K x)) i = _
+    rw [Matrix.ofLp_toEuclideanCLM]
+  calc
+    (∑ i : m, ‖y i‖ ^ 2) =
+        ∑ j : q, ∑ i : p, ‖(V *ᵥ (fun k => x (e.symm (k,j)))) i‖ ^ 2 := by
+      rw [← Equiv.sum_comp e.symm (fun i : m => ‖y i‖ ^ 2), Fintype.sum_prod_type,
+        Finset.sum_comm]
+      simp_rw [hy, K, blockLift_mulVec]
+    _ ≤ ∑ j : q, ‖V‖ ^ 2 * ∑ i : p, ‖x (e.symm (i,j))‖ ^ 2 :=
+      Finset.sum_le_sum fun j _ => hs j
+    _ = ‖V‖ ^ 2 * ∑ i : m, ‖x i‖ ^ 2 := by
+      rw [← Finset.mul_sum, Finset.sum_comm, ← Fintype.sum_prod_type,
+        Equiv.sum_comp]
+
+#print axioms orthonormalColumns_norm_le_one
+#print axioms compress_norm_le_one
+#print axioms hermitian_row_bound_of_col
+#print axioms quadratic_form_norm_le_one
+#print axioms blockLift_mulVec
+#print axioms blockLift_norm_le
+end MatrixBridge
+
 end PC005536Research
