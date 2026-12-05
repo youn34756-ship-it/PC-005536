@@ -1847,7 +1847,7 @@ def vonNeumannEntropy {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
     (ψ : Matrix m n ℂ) : ℝ :=
   -(∑ i, reducedEigenvalues ψ i * Real.log (reducedEigenvalues ψ i))
 
-def entropyAlongEvolution {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+def entropyAlongEvolution {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
     (V : Matrix (m × n) (m × n) ℂ) (ψ : Matrix m n ℂ) (t : ℝ) : ℝ :=
   vonNeumannEntropy (actOnState (NormedSpace.exp ((-Complex.I * (t : ℂ)) • V)) ψ)
 
