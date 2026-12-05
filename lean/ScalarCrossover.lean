@@ -145,4 +145,171 @@ theorem sqrtCrossover (C ε : ℝ) (hC : 0 ≤ C) (hε : 0 < ε) :
 #print axioms halfStripDerivative
 #print axioms sqrtCrossover
 
+
+section FiniteCompression
+
+open scoped BigOperators
+variable {ι : Type*} [Fintype ι]
+
+noncomputable def kernelTerm (x : ι → ℝ) (M : ι → ι → ℂ)
+    (i j : ι) (z : ℂ) : ℂ :=
+  (x i : ℂ) * (x j : ℂ) * M i j *
+    Complex.exp (((Real.log (x i) - Real.log (x j) : ℝ) : ℂ) * z)
+
+noncomputable def stripKernel (x : ι → ℝ) (M : ι → ι → ℂ) (z : ℂ) : ℂ :=
+  ∑ i, ∑ j, kernelTerm x M i j z
+
+theorem kernelTerm_norm (x : ι → ℝ) (M : ι → ι → ℂ)
+    (hx : ∀ i, 0 < x i) (i j : ι) (z : ℂ) :
+    ‖kernelTerm x M i j z‖ =
+      x i * x j * ‖M i j‖ *
+        Real.exp ((Real.log (x i) - Real.log (x j)) * z.re) := by
+  simp [kernelTerm, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_pos (hx i), abs_of_pos (hx j), Complex.norm_exp, Complex.mul_re]
+
+theorem stripKernel_hasDerivAt (x : ι → ℝ) (M : ι → ι → ℂ) (z : ℂ) :
+    HasDerivAt (stripKernel x M)
+      (∑ i, ∑ j, kernelTerm x M i j z *
+        ((Real.log (x i) - Real.log (x j) : ℝ) : ℂ)) z := by
+  classical
+  unfold stripKernel
+  apply HasDerivAt.fun_sum
+  intro i _
+  apply HasDerivAt.fun_sum
+  intro j _
+  let a : ℂ := ((Real.log (x i) - Real.log (x j) : ℝ) : ℂ)
+  have ha : HasDerivAt (fun w : ℂ => a * w) a z := by
+    simpa [id] using ((hasDerivAt_id z).const_mul a)
+  simpa [kernelTerm, a, mul_assoc] using
+    (ha.cexp.const_mul ((x i : ℂ) * (x j : ℂ) * M i j))
+
+theorem stripKernel_bounded (x : ι → ℝ) (M : ι → ι → ℂ)
+    (hx : ∀ i, 0 < x i) :
+    ∃ B : ℝ, ∀ z : ℂ, |z.re| ≤ 1 → ‖stripKernel x M z‖ ≤ B := by
+  classical
+  refine ⟨∑ i, ∑ j, x i * x j * ‖M i j‖ *
+    Real.exp |Real.log (x i) - Real.log (x j)|, ?_⟩
+  intro z hz
+  calc
+    ‖stripKernel x M z‖ ≤ ∑ i, ∑ j, ‖kernelTerm x M i j z‖ := by
+      unfold stripKernel
+      exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => norm_sum_le _ _)
+    _ ≤ _ := by
+      apply Finset.sum_le_sum
+      intro i _
+      apply Finset.sum_le_sum
+      intro j _
+      rw [kernelTerm_norm x M hx]
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply Real.exp_le_exp.mpr
+      calc
+        (Real.log (x i) - Real.log (x j)) * z.re ≤
+            |(Real.log (x i) - Real.log (x j)) * z.re| := le_abs_self _
+        _ = |Real.log (x i) - Real.log (x j)| * |z.re| := abs_mul _ _
+        _ ≤ |Real.log (x i) - Real.log (x j)| :=
+          mul_le_of_le_one_right (abs_nonneg _) hz
+
+theorem stripKernel_right (x : ι → ℝ) (M : ι → ι → ℂ) (g : ℝ)
+    (hx : ∀ i, 0 < x i) (hn : ∑ i, (x i)^2 = 1)
+    (hrow : ∀ i, ∑ j, ‖M i j‖ ≤ g) (z : ℂ) (hz : z.re = 1) :
+    ‖stripKernel x M z‖ ≤ g := by
+  classical
+  have hterm (i j : ι) : ‖kernelTerm x M i j z‖ = (x i)^2 * ‖M i j‖ := by
+    rw [kernelTerm_norm x M hx, hz, mul_one, Real.exp_sub,
+      Real.exp_log (hx i), Real.exp_log (hx j)]
+    field_simp
+    <;> ring
+  calc
+    ‖stripKernel x M z‖ ≤ ∑ i, ∑ j, ‖kernelTerm x M i j z‖ := by
+      unfold stripKernel
+      exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => norm_sum_le _ _)
+    _ = ∑ i, (x i)^2 * (∑ j, ‖M i j‖) := by
+      simp_rw [hterm, Finset.mul_sum]
+    _ ≤ ∑ i, (x i)^2 * g := by
+      exact Finset.sum_le_sum fun i _ =>
+        mul_le_mul_of_nonneg_left (hrow i) (sq_nonneg _)
+    _ = g := by rw [← Finset.sum_mul, hn, one_mul]
+
+theorem stripKernel_left (x : ι → ℝ) (M : ι → ι → ℂ) (g : ℝ)
+    (hx : ∀ i, 0 < x i) (hn : ∑ i, (x i)^2 = 1)
+    (hcol : ∀ j, ∑ i, ‖M i j‖ ≤ g) (z : ℂ) (hz : z.re = -1) :
+    ‖stripKernel x M z‖ ≤ g := by
+  classical
+  have hterm (i j : ι) : ‖kernelTerm x M i j z‖ = (x j)^2 * ‖M i j‖ := by
+    rw [kernelTerm_norm x M hx, hz]
+    rw [show (Real.log (x i) - Real.log (x j)) * (-1) =
+      Real.log (x j) - Real.log (x i) by ring,
+      Real.exp_sub, Real.exp_log (hx i), Real.exp_log (hx j)]
+    field_simp
+    <;> ring
+  calc
+    ‖stripKernel x M z‖ ≤ ∑ i, ∑ j, ‖kernelTerm x M i j z‖ := by
+      unfold stripKernel
+      exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => norm_sum_le _ _)
+    _ = ∑ j, (x j)^2 * (∑ i, ‖M i j‖) := by
+      simp_rw [hterm, Finset.mul_sum]
+      exact Finset.sum_comm
+    _ ≤ ∑ j, (x j)^2 * g := by
+      exact Finset.sum_le_sum fun j _ =>
+        mul_le_mul_of_nonneg_left (hcol j) (sq_nonneg _)
+    _ = g := by rw [← Finset.sum_mul, hn, one_mul]
+
+theorem stripKernel_middle (x : ι → ℝ) (M : ι → ι → ℂ)
+    (hx : ∀ i, 0 < x i) (hn : ∑ i, (x i)^2 = 1)
+    (hquad : ∀ u : ι → ℂ, (∑ i, ‖u i‖ ^ 2) = 1 →
+      ‖∑ i, ∑ j, (starRingEnd ℂ) (u i) * M i j * u j‖ ≤ 1)
+    (z : ℂ) (hz : z.re = 0) : ‖stripKernel x M z‖ ≤ 1 := by
+  classical
+  let u : ι → ℂ := fun i => (x i : ℂ) * Complex.exp (-(Real.log (x i) : ℂ) * z)
+  have hu (i : ι) : ‖u i‖ = x i := by
+    simp [u, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (hx i),
+      Complex.norm_exp, Complex.mul_re, hz]
+  have hun : ∑ i, ‖u i‖ ^ 2 = 1 := by simpa only [hu] using hn
+  have hcz : (starRingEnd ℂ) z = -z := by
+    apply Complex.ext <;> simp [hz]
+  have hcu (i : ι) : (starRingEnd ℂ) (u i) =
+      (x i : ℂ) * Complex.exp ((Real.log (x i) : ℂ) * z) := by
+    dsimp [u]
+    rw [map_mul, ← Complex.exp_conj, map_mul]
+    simp [hcz]
+  have heq : stripKernel x M z =
+      ∑ i, ∑ j, (starRingEnd ℂ) (u i) * M i j * u j := by
+    unfold stripKernel
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [hcu]
+    unfold kernelTerm
+    dsimp [u]
+    rw [show ((Real.log (x i) - Real.log (x j) : ℝ) : ℂ) * z =
+      (Real.log (x i) : ℂ) * z + -(Real.log (x j) : ℂ) * z by push_cast; ring,
+      Complex.exp_add]
+    ring
+  rw [heq]
+  exact hquad u hun
+
+/-- Finite compression estimate, now with explicit matrix sums and boundary proofs.
+The three matrix assumptions are isolated, not assumed for the official theorem. -/
+theorem finiteCompressionDerivative (x : ι → ℝ) (M : ι → ι → ℂ) (g : ℝ)
+    (hg : 1 ≤ g) (hx : ∀ i, 0 < x i) (hn : ∑ i, (x i)^2 = 1)
+    (hrow : ∀ i, ∑ j, ‖M i j‖ ≤ g)
+    (hcol : ∀ j, ∑ i, ‖M i j‖ ≤ g)
+    (hquad : ∀ u : ι → ℂ, (∑ i, ‖u i‖ ^ 2) = 1 →
+      ‖∑ i, ∑ j, (starRingEnd ℂ) (u i) * M i j * u j‖ ≤ 1) :
+    ‖∑ i, ∑ j, (x i : ℂ) * (x j : ℂ) * M i j *
+      ((Real.log (x i) - Real.log (x j) : ℝ) : ℂ)‖ ≤ 2 * Real.sqrt g := by
+  obtain ⟨B, hB⟩ := stripKernel_bounded x M hx
+  have hd : Differentiable ℂ (stripKernel x M) :=
+    fun z => (stripKernel_hasDerivAt x M z).differentiableAt
+  have hh := halfStripDerivative (stripKernel x M) g B hg hd hB
+    (stripKernel_middle x M hx hn hquad)
+    (stripKernel_right x M g hx hn hrow)
+    (stripKernel_left x M g hx hn hcol)
+  rw [(stripKernel_hasDerivAt x M 0).deriv] at hh
+  simpa [kernelTerm] using hh
+
+#print axioms finiteCompressionDerivative
+end FiniteCompression
+
 end PC005536Research
