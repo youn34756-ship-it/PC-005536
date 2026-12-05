@@ -1649,8 +1649,8 @@ theorem gramRate_compressed (X : Matrix m m ℂ) (Y : Matrix n m ℂ)
   have hdiag : (C * Bᴴ) i i =
       (-Complex.I) * (M *ᵥ (fun j => (x j : ℂ))) i * (x i : ℂ) := by
     rw [hB, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      ← Matrix.mul_assoc, hCy, Matrix.mul_diagonal]
-    simp only [Matrix.conjTranspose_diagonal, Matrix.smul_apply, smul_eq_mul,
+      ← Matrix.mul_assoc, hCy, Matrix.conjTranspose_diagonal, Matrix.mul_diagonal]
+    simp only [Matrix.smul_apply, smul_eq_mul,
       Complex.star_def, Complex.conj_ofReal]
     rw [← compressed_action X Y H x A hA i]
   change (gramRate B C i i).re = _
@@ -1687,6 +1687,7 @@ noncomputable def gramEig (A : Matrix m n ℂ) : m → ℝ :=
 noncomputable def gramUnitary (A : Matrix m n ℂ) : Matrix.unitaryGroup m ℂ :=
   (Matrix.isHermitian_mul_conjTranspose_self A).eigenvectorUnitary
 
+open scoped ComplexOrder in
 theorem gramEig_nonneg (A : Matrix m n ℂ) (i : m) : 0 ≤ gramEig A i :=
   (Matrix.posSemidef_self_mul_conjTranspose A).eigenvalues_nonneg i
 
@@ -1694,8 +1695,9 @@ theorem gramEig_spectral (A : Matrix m n ℂ) :
     A * Aᴴ = (gramUnitary A : Matrix m m ℂ) *
       Matrix.diagonal (fun i => (gramEig A i : ℂ)) *
       (gramUnitary A : Matrix m m ℂ)ᴴ := by
-  simpa only [gramUnitary, gramEig, Unitary.conjStarAlgAut_apply,
-    Function.comp_apply] using (Matrix.isHermitian_mul_conjTranspose_self A).spectral_theorem
+  have h := (Matrix.isHermitian_mul_conjTranspose_self A).spectral_theorem
+  rw [Unitary.conjStarAlgAut_apply] at h
+  exact h
 
 /-- Full ancillary-independent physical theorem at arbitrary normalized spectral
 cap g >= 1.  The registered epsilon-log(d) theorem is its specialization. -/
@@ -1734,7 +1736,7 @@ theorem jointEntropyRateBound (H : Matrix (m × n) (m × n) ℂ) (A : Matrix m n
     dsimp [D]
     rw [← Matrix.mul_assoc, hX', Matrix.one_mul]
   have hEn : ‖E‖ ≤ 1 :=
-    productFrame_norm_le_of_diag X Y _ hX hY (fun i => by split_ifs <;> norm_num)
+    productFrame_norm_le_of_diag X Y hX _ hY (fun i => by split_ifs <;> norm_num)
   have hMn : ‖M‖ ≤ 1 := compress_norm_le_of_contraction E H hEn hHn
   have hMH : M.IsHermitian := Matrix.isHermitian_conjTranspose_mul_mul E hH
   have hcol : ∀ j, ∑ i, ‖M i j‖ ≤ g :=
