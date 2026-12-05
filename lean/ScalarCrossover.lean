@@ -798,4 +798,150 @@ theorem zeroEntropy_remainder (ε y : ℝ) (hε : 0 < ε) (hy : 0 ≤ y) (hy1 : 
 #print axioms zeroEntropy_remainder
 end EntropyScalarRemainder
 
+
+section WeightedEntropy
+open scoped BigOperators
+open Filter Asymptotics
+variable {ι : Type*} [Fintype ι]
+
+/-- A probability-weighted logarithmic remainder, with no eigenvalue ordering. -/
+theorem weightedPositiveRemainder (w p : ι → ℝ) (a : ℝ) (ha : 0 < a)
+    (hw : ∀ i, 0 ≤ w i) (hp : ∀ i, 0 ≤ p i) (hn : ∑ i, w i = 1) :
+    |(∑ i, w i * (p i * Real.log (p i))) - a * Real.log a -
+       (Real.log a + 1) * ((∑ i, w i * p i) - a)| ≤
+      (∑ i, w i * (p i - a)^2) / a := by
+  classical
+  let R : ι → ℝ := fun i =>
+    p i * Real.log (p i) - a * Real.log a - (Real.log a + 1) * (p i - a)
+  have heq : (∑ i, w i * (p i * Real.log (p i))) - a * Real.log a -
+      (Real.log a + 1) * ((∑ i, w i * p i) - a) = ∑ i, w i * R i := by
+    unfold R
+    simp_rw [mul_sub, Finset.sum_sub_distrib,
+      show ∀ i, w i * ((Real.log a + 1) * (p i - a)) =
+        (Real.log a + 1) * (w i * (p i - a)) by intro i; ring,
+      mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum, hn, one_mul]
+  rw [heq, abs_of_nonneg (Finset.sum_nonneg fun i _ =>
+    mul_nonneg (hw i) (positiveEntropy_remainder a (p i) ha (hp i)).1)]
+  calc
+    (∑ i, w i * R i) ≤ ∑ i, w i * ((p i - a)^2 / a) :=
+      Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left
+        (positiveEntropy_remainder a (p i) ha (hp i)).2 (hw i)
+    _ = _ := by simp_rw [mul_div_assoc, Finset.sum_div]
+
+theorem weightedSqrt_le (w p : ι → ℝ) (hw : ∀ i, 0 ≤ w i)
+    (hp : ∀ i, 0 ≤ p i) (hn : ∑ i, w i = 1) :
+    (∑ i, w i * Real.sqrt (p i)) ≤ Real.sqrt (∑ i, w i * p i) := by
+  classical
+  have h := Real.sum_mul_le_sqrt_mul_sqrt Finset.univ
+    (fun i => Real.sqrt (w i)) (fun i => Real.sqrt (w i) * Real.sqrt (p i))
+  have h1 (i : ι) : Real.sqrt (w i) * (Real.sqrt (w i) * Real.sqrt (p i)) =
+      w i * Real.sqrt (p i) := by
+    rw [← mul_assoc, Real.mul_self_sqrt (hw i)]
+  have h2 (i : ι) : (Real.sqrt (w i) * Real.sqrt (p i))^2 = w i * p i := by
+    rw [mul_pow, Real.sq_sqrt (hw i), Real.sq_sqrt (hp i)]
+  simp_rw [h1, Real.sq_sqrt (hw _), h2, hn, Real.sqrt_one, one_mul] at h
+  exact h
+
+theorem weightedZeroRemainder (w p : ι → ℝ) (ε : ℝ) (hε : 0 < ε)
+    (hw : ∀ i, 0 ≤ w i) (hp : ∀ i, 0 ≤ p i) (hp1 : ∀ i, p i ≤ 1)
+    (hn : ∑ i, w i = 1) :
+    |∑ i, w i * (p i * Real.log (p i))| ≤
+      ε * Real.sqrt (∑ i, w i * p i) + (4 / ε) * (∑ i, w i * p i) := by
+  classical
+  calc
+    |∑ i, w i * (p i * Real.log (p i))| ≤
+        ∑ i, w i * |p i * Real.log (p i)| := by
+      simpa only [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw _)] using
+        norm_sum_le Finset.univ (fun i => w i * (p i * Real.log (p i)))
+    _ ≤ ∑ i, w i * (ε * Real.sqrt (p i) + (4 / ε) * p i) :=
+      Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left
+        (zeroEntropy_remainder ε (p i) hε (hp i) (hp1 i)) (hw i)
+    _ = ε * (∑ i, w i * Real.sqrt (p i)) + (4 / ε) * (∑ i, w i * p i) := by
+      simp_rw [mul_add, Finset.sum_add_distrib]
+      congr 1 <;> rw [Finset.mul_sum] <;> apply Finset.sum_congr rfl <;> intros <;> ring
+    _ ≤ _ := add_le_add_right
+      (mul_le_mul_of_nonneg_left (weightedSqrt_le w p hw hp hn) hε.le) _
+
+/-- The positive-row remainder is little-o whenever the variance is little-o. -/
+theorem weightedPositive_hasDerivAt (w p : ℝ → ι → ℝ) (a b : ℝ)
+    (ha : 0 < a) (hw : ∀ t i, 0 ≤ w t i) (hp : ∀ t i, 0 ≤ p t i)
+    (hn : ∀ t, ∑ i, w t i = 1)
+    (h0 : (∑ i, w 0 i * (p 0 i * Real.log (p 0 i))) = a * Real.log a)
+    (hm0 : (∑ i, w 0 i * p 0 i) = a)
+    (hm : HasDerivAt (fun t => ∑ i, w t i * p t i) b 0)
+    (hv : (fun t : ℝ => ∑ i, w t i * (p t i - a)^2) =o[𝓝 0] (fun t => t)) :
+    HasDerivAt (fun t => ∑ i, w t i * (p t i * Real.log (p t i)))
+      ((Real.log a + 1) * b) 0 := by
+  let f : ℝ → ℝ := fun t => ∑ i, w t i * (p t i * Real.log (p t i))
+  let m : ℝ → ℝ := fun t => ∑ i, w t i * p t i
+  let r : ℝ → ℝ := fun t => f t - a * Real.log a - (Real.log a + 1) * (m t - a)
+  have hR : r =o[𝓝 0] (fun t : ℝ => t) := by
+    rw [Asymptotics.isLittleO_iff]
+    intro c hc
+    filter_upwards [hv.def (show 0 < c * a by positivity)] with t ht
+    have h := weightedPositiveRemainder (w t) (p t) a ha (hw t) (hp t) (hn t)
+    have hnon : 0 ≤ ∑ i, w t i * (p t i - a)^2 :=
+      Finset.sum_nonneg fun i _ => mul_nonneg (hw t i) (sq_nonneg _)
+    rw [Real.norm_eq_abs, abs_of_nonneg hnon] at ht
+    change ‖r t‖ ≤ c * ‖t‖
+    rw [Real.norm_eq_abs]
+    exact h.trans ((div_le_iff₀ ha).mpr (by nlinarith [ht, norm_nonneg t]))
+  have hr0 : r 0 = 0 := by simp [r, f, m, h0, hm0]
+  have hrd : HasDerivAt r 0 0 := by
+    apply HasDerivAt.of_isLittleO
+    simpa [hr0] using hR
+  have hmd : HasDerivAt m b 0 := hm
+  have h1 := hrd.add (((hmd.sub_const a).const_mul (Real.log a + 1)).add_const (a * Real.log a))
+  convert h1 using 1
+  · ext t
+    simp [r]
+    ring
+  · ring
+
+/-- No differentiability of individual eigenvalues is used for a zero row.
+The moment is quadratic while its square root is at most linear in time. -/
+theorem weightedZero_hasDerivAt (w p : ℝ → ι → ℝ)
+    (hw : ∀ t i, 0 ≤ w t i) (hp : ∀ t i, 0 ≤ p t i) (hp1 : ∀ t i, p t i ≤ 1)
+    (hn : ∀ t, ∑ i, w t i = 1)
+    (h0 : (∑ i, w 0 i * (p 0 i * Real.log (p 0 i))) = 0)
+    (hm : (fun t : ℝ => ∑ i, w t i * p t i) =o[𝓝 0] (fun t => t))
+    (hs : (fun t : ℝ => Real.sqrt (∑ i, w t i * p t i)) =O[𝓝 0] (fun t => t)) :
+    HasDerivAt (fun t => ∑ i, w t i * (p t i * Real.log (p t i))) 0 0 := by
+  obtain ⟨C, hC⟩ := hs
+  have hC' : 0 < max 1 C := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+  apply HasDerivAt.of_isLittleO
+  simp only [h0, sub_zero, smul_zero]
+  rw [Asymptotics.isLittleO_iff]
+  intro c hc
+  let δ := c / (2 * max 1 C)
+  have hδ : 0 < δ := div_pos hc (by positivity)
+  have hδC : δ * max 1 C = c / 2 := by
+    dsimp [δ]
+    field_simp [hC'.ne']
+  have hμ : 0 < c * δ / 8 := by positivity
+  filter_upwards [hC.bound, hm.def hμ] with t htC htM
+  have hh := weightedZeroRemainder (w t) (p t) δ hδ (hw t) (hp t) (hp1 t) (hn t)
+  have hM : 0 ≤ ∑ i, w t i * p t i := Finset.sum_nonneg fun i _ => mul_nonneg (hw t i) (hp t i)
+  rw [Real.norm_eq_abs, abs_of_nonneg hM] at htM
+  rw [Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)] at htC
+  rw [Real.norm_eq_abs]
+  refine hh.trans ?_
+  have hC2 : Real.sqrt (∑ i, w t i * p t i) ≤ max 1 C * ‖t‖ :=
+    htC.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _))
+  have hA := mul_le_mul_of_nonneg_left hC2 hδ.le
+  have hB := mul_le_mul_of_nonneg_left htM (show 0 ≤ 4 / δ by positivity)
+  have hA' : δ * Real.sqrt (∑ i, w t i * p t i) ≤ (c / 2) * ‖t‖ := by
+    simpa only [← mul_assoc, hδC] using hA
+  have hB' : (4 / δ) * (∑ i, w t i * p t i) ≤ (c / 2) * ‖t‖ := by
+    refine hB.trans_eq ?_
+    field_simp [hδ.ne']
+    <;> ring
+  linarith
+
+#print axioms weightedPositiveRemainder
+#print axioms weightedZeroRemainder
+#print axioms weightedPositive_hasDerivAt
+#print axioms weightedZero_hasDerivAt
+end WeightedEntropy
+
 end PC005536Research
