@@ -613,4 +613,87 @@ theorem diagonalCompression_le_schmidtSum (A : Matrix m n ℂ)
 #print axioms diagonalCompression_le_schmidtSum
 end SchmidtBridge
 
+
+section EntropyRateBridge
+open scoped BigOperators Matrix Matrix.Norms.L2Operator
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The antisymmetry of the imaginary part converts the logarithmic
+commutator sum into the usual von Neumann entropy rate expression. -/
+theorem logarithmic_sum_im (x : ι → ℝ) (M : Matrix ι ι ℂ)
+    (hM : M.IsHermitian) :
+    (∑ i, ∑ j, (x i : ℂ) * (x j : ℂ) * M i j *
+      ((Real.log (x i) - Real.log (x j) : ℝ) : ℂ)).im =
+      2 * ∑ i, ∑ j, x i * x j * (M i j).im * Real.log (x i) := by
+  let A : ℝ := ∑ i, ∑ j, x i * x j * (M i j).im * Real.log (x i)
+  let B : ℝ := ∑ i, ∑ j, x i * x j * (M i j).im * Real.log (x j)
+  have hskew (i j : ι) : (M j i).im = -(M i j).im := by
+    have h := congrArg Complex.im (hM.apply j i)
+    simpa using h.symm
+  have hB : B = -A := by
+    calc
+      B = ∑ i, ∑ j, x j * x i * (M j i).im * Real.log (x i) := by
+        unfold B
+        exact Finset.sum_comm
+      _ = ∑ i, ∑ j, -(x i * x j * (M i j).im * Real.log (x i)) := by
+        apply Finset.sum_congr rfl
+        intro i _
+        apply Finset.sum_congr rfl
+        intro j _
+        rw [hskew]
+        ring
+      _ = -A := by simp [A, Finset.sum_neg_distrib]
+  have hterm (i j : ι) :
+      ((x i : ℂ) * (x j : ℂ) * M i j *
+        ((Real.log (x i) - Real.log (x j) : ℝ) : ℂ)).im =
+      x i * x j * (M i j).im * (Real.log (x i) - Real.log (x j)) := by
+    simp [Complex.mul_im, Complex.mul_re]
+    <;> ring
+  calc
+    (∑ i, ∑ j, (x i : ℂ) * (x j : ℂ) * M i j *
+      ((Real.log (x i) - Real.log (x j) : ℝ) : ℂ)).im = A - B := by
+      change Complex.imCLM (∑ i, ∑ j, (x i : ℂ) * (x j : ℂ) * M i j *
+        ((Real.log (x i) - Real.log (x j) : ℝ) : ℂ)) = _
+      simp only [map_sum, Complex.imCLM_apply, hterm, mul_sub, Finset.sum_sub_distrib, A, B]
+    _ = 2 * A := by rw [hB]; ring
+
+theorem matrixEntropyRateBound (x : ι → ℝ) (M : Matrix ι ι ℂ) (g : ℝ)
+    (hg : 1 ≤ g) (hx : ∀ i, 0 < x i) (hn : ∑ i, (x i)^2 = 1)
+    (hM : M.IsHermitian) (hop : ‖M‖ ≤ 1)
+    (hcol : ∀ j, ∑ i, ‖M i j‖ ≤ g) :
+    |(-4 : ℝ) * ∑ i, ∑ j, x i * x j * (M i j).im * Real.log (x i)| ≤
+      4 * Real.sqrt g := by
+  have hrow := hermitian_row_bound_of_col M g hM hcol
+  have hnorm := finiteCompressionDerivative x M g hg hx hn hrow hcol
+    (quadratic_form_norm_le_one M hop)
+  have hi := (Complex.abs_im_le_norm
+    (∑ i, ∑ j, (x i : ℂ) * (x j : ℂ) * M i j *
+      ((Real.log (x i) - Real.log (x j) : ℝ) : ℂ))).trans hnorm
+  rw [logarithmic_sum_im x M hM, abs_mul] at hi
+  norm_num at hi
+  rw [abs_mul]
+  norm_num
+  linarith
+
+/-- Uniform epsilon statement at the level of the explicit matrix rate.
+Connecting the official entropy derivative to this expression is still
+a separate mathematical formalization obligation. -/
+theorem matrixEntropyRateCrossover (ε : ℝ) (hε : 0 < ε) :
+    ∃ D : ℕ, 2 ≤ D ∧ ∀ d : ℕ, D ≤ d →
+    ∀ x : ι → ℝ, ∀ M : Matrix ι ι ℂ,
+      (∀ i, 0 < x i) → (∑ i, (x i)^2 = 1) →
+      M.IsHermitian → ‖M‖ ≤ 1 →
+      (∀ j, ∑ i, ‖M i j‖ ≤ Real.log (d : ℝ)) →
+      |(-4 : ℝ) * ∑ i, ∑ j, x i * x j * (M i j).im * Real.log (x i)| ≤
+        ε * Real.log (d : ℝ) := by
+  obtain ⟨D, hD, h⟩ := sqrtCrossover 4 ε (by norm_num) hε
+  refine ⟨D, hD, ?_⟩
+  intro d hd x M hx hn hM hop hcol
+  exact (matrixEntropyRateBound x M _ (h d hd).1 hx hn hM hop hcol).trans (h d hd).2
+
+#print axioms logarithmic_sum_im
+#print axioms matrixEntropyRateBound
+#print axioms matrixEntropyRateCrossover
+end EntropyRateBridge
+
 end PC005536Research
