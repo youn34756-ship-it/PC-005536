@@ -700,4 +700,102 @@ theorem matrixEntropyRateCrossover (ε : ℝ) (hε : 0 < ε) :
 #print axioms matrixEntropyRateCrossover
 end EntropyRateBridge
 
+
+section EntropyScalarRemainder
+open scoped BigOperators
+
+/-- Global quadratic remainder at a strictly positive reference eigenvalue.
+The comparison at zero needs a different estimate. -/
+theorem positiveEntropy_remainder (x y : ℝ) (hx : 0 < x) (hy : 0 ≤ y) :
+    0 ≤ y * Real.log y - x * Real.log x - (Real.log x + 1) * (y - x) ∧
+    y * Real.log y - x * Real.log x - (Real.log x + 1) * (y - x)
+      ≤ (y - x)^2 / x := by
+  rcases eq_or_lt_of_le hy with rfl | hy
+  · simp only [zero_mul, zero_sub]
+    constructor
+    · nlinarith
+    · rw [show (-x)^2 / x = x by field_simp [hx.ne']; ring]
+      nlinarith
+  · let u := y / x
+    have hu : 0 < u := div_pos hy hx
+    have hyu : y = x * u := by dsimp [u]; field_simp [hx.ne']; ring
+    have hl : Real.log y = Real.log x + Real.log u := by
+      conv_lhs => rw [hyu]
+      exact Real.log_mul hx.ne' hu.ne'
+    have he : y * Real.log y - x * Real.log x -
+        (Real.log x + 1) * (y - x) =
+          x * (u * Real.log u - u + 1) := by
+      rw [hl, hyu]
+      ring
+    rw [he]
+    constructor
+    · exact mul_nonneg hx.le (by linarith [Real.self_sub_one_le_mul_log hu.le])
+    · have hh := mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos hu) hu.le
+      have hq : u * Real.log u - u + 1 ≤ (u - 1)^2 := by nlinarith
+      calc
+        x * (u * Real.log u - u + 1) ≤ x * (u - 1)^2 :=
+          mul_le_mul_of_nonneg_left hq hx.le
+        _ = (y - x)^2 / x := by rw [hyu]; field_simp [hx.ne']; ring
+
+/-- At zero, the scalar entropy is little-o of the square root.
+A power bound with no logarithm or real power remains useful for spectral sums. -/
+theorem smallEntropy_root_bound (y : ℝ) (hy : 0 ≤ y) (hy1 : y ≤ 1) :
+    |y * Real.log y| ≤ 4 * Real.sqrt y * Real.sqrt (Real.sqrt y) := by
+  rcases eq_or_lt_of_le hy with rfl | hy
+  · simp
+  let a := Real.sqrt y
+  let b := Real.sqrt a
+  have ha0 : 0 < a := Real.sqrt_pos.2 hy
+  have hb0 : 0 < b := Real.sqrt_pos.2 ha0
+  have ha2 : a^2 = y := Real.sq_sqrt hy.le
+  have hb2 : b^2 = a := Real.sq_sqrt ha0.le
+  have hb4 : b^4 = y := by rw [show b^4 = (b^2)^2 by ring, hb2, ha2]
+  have hl : Real.log y = 4 * Real.log b := by
+    rw [← hb4, Real.log_pow]
+    norm_num
+  have hlog : - Real.log b ≤ b⁻¹ - 1 := by
+    simpa only [Real.log_inv] using Real.log_le_sub_one_of_pos (inv_pos.mpr hb0)
+  have hlog' : b * (- Real.log b) ≤ 1 := by
+    calc
+      b * (- Real.log b) ≤ b * (b⁻¹ - 1) :=
+        mul_le_mul_of_nonneg_left hlog hb0.le
+      _ = 1 - b := by field_simp [hb0.ne']; ring
+      _ ≤ 1 := by linarith
+  rw [abs_of_nonpos (mul_nonpos_of_nonneg_of_nonpos hy.le (Real.log_nonpos hy.le hy1)), hl]
+  change -(y * (4 * Real.log b)) ≤ 4 * a * b
+  rw [← hb4, ← hb2]
+  calc
+    -(b^4 * (4 * Real.log b)) = (4 * b^3) * (b * (- Real.log b)) := by ring
+    _ ≤ (4 * b^3) * 1 := mul_le_mul_of_nonneg_left hlog' (by positivity)
+    _ = 4 * b^2 * b := by ring
+
+/-- An epsilon version, valid uniformly over the unit interval. -/
+theorem zeroEntropy_remainder (ε y : ℝ) (hε : 0 < ε) (hy : 0 ≤ y) (hy1 : y ≤ 1) :
+    |y * Real.log y| ≤ ε * Real.sqrt y + (4 / ε) * y := by
+  let a := Real.sqrt y
+  let b := Real.sqrt a
+  have ha : 0 ≤ a := Real.sqrt_nonneg _
+  have hb : 0 ≤ b := Real.sqrt_nonneg _
+  have ha2 : a^2 = y := Real.sq_sqrt hy
+  have hb2 : b^2 = a := Real.sq_sqrt ha
+  have h : 4 * b ≤ ε + (4 / ε) * a := by
+    have hsq : 0 ≤ (2*b - ε)^2 := sq_nonneg _
+    have hh : 4*b*ε ≤ ε*ε + 4*a := by nlinarith [hb2]
+    have hm : (ε + (4 / ε) * a) * ε = ε*ε + 4*a := by
+      field_simp [hε.ne']
+    exact (mul_le_mul_right hε).mp (by rw [hm]; exact hh)
+  calc
+    |y * Real.log y| ≤ 4 * a * b := smallEntropy_root_bound y hy hy1
+    _ = a * (4 * b) := by ring
+    _ ≤ a * (ε + (4 / ε) * a) := mul_le_mul_of_nonneg_left h ha
+    _ = ε * Real.sqrt y + (4 / ε) * y := by
+      change a * (ε + 4 / ε * a) = ε * a + 4 / ε * y
+      rw [← ha2]
+      ring
+
+#print axioms positiveEntropy_remainder
+#print axioms smallEntropy_root_bound
+#print axioms zeroEntropy_remainder
+end EntropyScalarRemainder
+
 end PC005536Research
