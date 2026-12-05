@@ -1360,7 +1360,7 @@ theorem gramEntropy_hasDerivAt (B : ℝ → Matrix m n ℂ) (C : Matrix m n ℂ)
           · subst k
             simpa [A] using hdiff j
           · simpa only [A, Matrix.of_apply, if_neg hk] using
-              (isBigO_zero (𝓝 (0 : ℝ)) (fun t : ℝ => t) : (fun _ : ℝ => (0 : ℂ)) =O[𝓝 0] (fun t : ℝ => t))
+              (isBigO_zero (fun t : ℝ => t) (𝓝 (0 : ℝ)) : (fun _ : ℝ => (0 : ℂ)) =O[𝓝 0] (fun t : ℝ => t))
         have hh := rowRoot_bigO A hA i
         simpa [A, rowL2, hmEq] using hh
       have hf00 : (∑ j, w i 0 j * (p 0 j * Real.log (p 0 j))) = 0 := by
