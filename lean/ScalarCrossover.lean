@@ -1213,7 +1213,7 @@ theorem rowRoot_bigO (A : ℝ → Matrix m n ℂ)
   classical
   have hsum : (fun t => ∑ j, ‖A t i j‖) =O[𝓝 0] (fun t : ℝ => t) :=
     IsBigO.fun_sum fun j _ => (hA i j).norm_left
-  refine hsum.of_norm_le ?_
+  refine (IsBigO.of_norm_le ?_).trans hsum
   intro t
   rw [Real.norm_of_nonneg (Real.sqrt_nonneg _),
     Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ => norm_nonneg _)]
@@ -1229,5 +1229,153 @@ theorem rowRoot_bigO (A : ℝ → Matrix m n ℂ)
 #print axioms rowSq_littleO
 #print axioms rowRoot_bigO
 end SpectralMoments
+
+
+section GramEntropyDerivative
+open scoped BigOperators Matrix Matrix.Norms.L2Operator Topology
+open Matrix Filter Asymptotics
+variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+
+noncomputable def gramRate (B C : Matrix m n ℂ) : Matrix m m ℂ := C * Bᴴ + B * Cᴴ
+
+theorem gramEntry_hasDerivAt (B : ℝ → Matrix m n ℂ) (C : Matrix m n ℂ)
+    (hB : ∀ i j, HasDerivAt (fun t => B t i j) (C i j) 0) (i k : m) :
+    HasDerivAt (fun t => (B t * (B t)ᴴ) i k) (gramRate (B 0) C i k) 0 := by
+  classical
+  have h := HasDerivAt.fun_sum (u := Finset.univ)
+    (fun j _ => (hB i j).mul (hB k j).star)
+  simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply, gramRate,
+    Matrix.add_apply, Finset.sum_add_distrib] using h
+
+theorem gramRate_diag_re (B C : Matrix m n ℂ) (i : m) :
+    (gramRate B C i i).re = 2 * ∑ j, (C i j * star (B i j)).re := by
+  have he (j : n) : (B i j * star (C i j)).re = (C i j * star (B i j)).re := by
+    simp [Complex.mul_re, Complex.mul_im]
+    <;> ring
+  change Complex.reCLM ((∑ j, C i j * star (B i j)) +
+    ∑ j, B i j * star (C i j)) = _
+  rw [map_add]
+  simp only [map_sum, Complex.reCLM_apply, he, two_mul]
+
+theorem gramRow_zero (B : Matrix m n ℂ) (a : m → ℝ)
+    (h : B * Bᴴ = Matrix.diagonal (fun i => (a i : ℂ)))
+    (i : m) (hi : a i = 0) : ∀ j, B i j = 0 := by
+  intro j
+  have hsum := gram_diag_re B i
+  rw [h, Matrix.diagonal_apply_eq, Complex.ofReal_re, hi] at hsum
+  have hh := Finset.single_le_sum (s := Finset.univ)
+    (f := fun j => ‖B i j‖^2) (fun _ _ => sq_nonneg _) (Finset.mem_univ j)
+  rw [← hsum] at hh
+  exact norm_eq_zero.mp (by nlinarith [norm_nonneg (B i j)])
+
+/-- This proves differentiability of the spectral entropy along an arbitrary
+differentiable normalized amplitude path. The supplied spectral
+decompositions need not be differentiable or continuous in time. -/
+theorem gramEntropy_hasDerivAt (B : ℝ → Matrix m n ℂ) (C : Matrix m n ℂ)
+    (p : ℝ → m → ℝ) (W : ℝ → Matrix m m ℂ) (a : m → ℝ)
+    (ha : ∀ i, 0 ≤ a i)
+    (hB : ∀ i j, HasDerivAt (fun t => B t i j) (C i j) 0)
+    (hp : ∀ t i, 0 ≤ p t i) (hn : ∀ t, ∑ i, p t i = 1)
+    (hW : ∀ t, (W t)ᴴ * W t = 1) (hW' : ∀ t, W t * (W t)ᴴ = 1)
+    (hG : ∀ t, B t * (B t)ᴴ = W t * Matrix.diagonal (fun i => (p t i : ℂ)) * (W t)ᴴ)
+    (h0 : B 0 * (B 0)ᴴ = Matrix.diagonal (fun i => (a i : ℂ))) :
+    HasDerivAt (fun t => -(∑ j, p t j * Real.log (p t j)))
+      (-(∑ i, Real.log (a i) * (gramRate (B 0) C i i).re)) 0 := by
+  classical
+  let w : m → ℝ → m → ℝ := fun i t j => spectrumWeights (W t) i j
+  let G : ℝ → Matrix m m ℂ := fun t => B t * (B t)ᴴ
+  let L : ℝ → Matrix m m ℂ := fun t => G t - G 0
+  let R : m → ℝ := fun i => (gramRate (B 0) C i i).re
+  have hw (i : m) : ∀ t j, 0 ≤ w i t j := fun _ _ => sq_nonneg _
+  have hwrow (i : m) : ∀ t, ∑ j, w i t j = 1 := fun t => spectrumWeights_row (W t) (hW' t) i
+  have hp1 (t : ℝ) (j : m) : p t j ≤ 1 := by
+    calc
+      p t j ≤ ∑ k, p t k := Finset.single_le_sum (fun k _ => hp t k) (Finset.mem_univ j)
+      _ = 1 := hn t
+  have hm (i : m) (t : ℝ) : (∑ j, w i t j * p t j) = (G t i i).re := by
+    change _ = ((B t * (B t)ᴴ) i i).re
+    rw [hG t]
+    exact (spectrumMoment_diag (W t) (p t) i).symm
+  have hm0 (i : m) : ∑ j, w i 0 j * p 0 j = a i := by
+    rw [hm, show G 0 = _ from h0, Matrix.diagonal_apply_eq, Complex.ofReal_re]
+  have hmd (i : m) : HasDerivAt (fun t => ∑ j, w i t j * p t j) (R i) 0 := by
+    have hh := (Complex.reCLM.hasFDerivAt.comp_hasDerivAt 0
+      (gramEntry_hasDerivAt B C hB i i))
+    change HasDerivAt (fun t => (G t i i).re) (R i) 0 at hh
+    simpa only [hm] using hh
+  have hL (i j : m) : (fun t => L t i j) =O[𝓝 0] (fun t : ℝ => t) := by
+    simpa only [L, Matrix.sub_apply, sub_zero] using
+      (gramEntry_hasDerivAt B C hB i j).isBigO_sub
+  have hv (i : m) (t : ℝ) : (∑ j, w i t j * (p t j - a i)^2) ≤
+      ∑ j, ‖L t i j‖ ^ 2 := by
+    have hh := spectrumVariance_le (G t) (W t) a (p t) (hW t) (hG t) i
+    simpa only [L, show G 0 = _ from h0] using hh
+  have hf0 (i : m) : (∑ j, w i 0 j * (p 0 j * Real.log (p 0 j))) =
+      a i * Real.log (a i) := by
+    apply weightedEntropy_at_reference _ _ _ (hw i 0) (hwrow i 0)
+    have hh := hv i 0
+    simp [L] at hh
+    exact le_antisymm hh (Finset.sum_nonneg fun j _ =>
+      mul_nonneg (hw i 0 j) (sq_nonneg _))
+  have hvar (i : m) : (fun t => ∑ j, w i t j * (p t j - a i)^2)
+      =o[𝓝 0] (fun t : ℝ => t) := by
+    refine (IsBigO.of_norm_le (g := fun t => ∑ j, ‖L t i j‖ ^ 2) ?_).trans_isLittleO
+      (rowSq_littleO L hL i)
+    intro t
+    rw [Real.norm_of_nonneg (Finset.sum_nonneg fun j _ =>
+      mul_nonneg (hw i t j) (sq_nonneg _))]
+    exact hv i t
+  have hrow (i : m) : HasDerivAt (fun t => ∑ j, w i t j * (p t j * Real.log (p t j)))
+      ((Real.log (a i) + 1) * R i) 0 := by
+    rcases eq_or_lt_of_le (ha i) with hi | hi
+    · have hi0 : a i = 0 := hi.symm
+      have hzero := gramRow_zero (B 0) a h0 i hi0
+      have hRi : R i = 0 := by
+        dsimp [R]
+        rw [gramRate_diag_re]
+        simp [hzero]
+      have hdiff (j : n) : (fun t => B t i j) =O[𝓝 0] (fun t : ℝ => t) := by
+        simpa only [hzero j, sub_zero] using (hB i j).isBigO_sub
+      have hmEq (t : ℝ) : (∑ j, w i t j * p t j) = ∑ j, ‖B t i j‖^2 := by
+        rw [hm]
+        exact gram_diag_re (B t) i
+      have hmsmall : (fun t => ∑ j, w i t j * p t j) =o[𝓝 0] (fun t : ℝ => t) := by
+        simp_rw [hmEq]
+        exact IsLittleO.fun_sum fun j _ => squareNorm_littleO (hdiff j)
+      have hroot : (fun t => Real.sqrt (∑ j, w i t j * p t j)) =O[𝓝 0] (fun t : ℝ => t) := by
+        let A : ℝ → Matrix m n ℂ := fun t => Matrix.of fun k j => if k = i then B t k j else 0
+        have hA (k : m) (j : n) : (fun t => A t k j) =O[𝓝 0] (fun t : ℝ => t) := by
+          by_cases hk : k = i
+          · subst k
+            simpa [A] using hdiff j
+          · simp [A, hk]
+        have hh := rowRoot_bigO A hA i
+        simpa [A, rowL2, hmEq] using hh
+      have hf00 : (∑ j, w i 0 j * (p 0 j * Real.log (p 0 j))) = 0 := by
+        simpa [hi0] using hf0 i
+      simpa only [hRi, mul_zero] using
+        weightedZero_hasDerivAt (w i) p (hw i) hp hp1 (hwrow i) hf00 hmsmall hroot
+    · exact weightedPositive_hasDerivAt (w i) p (a i) (R i) hi (hw i) hp
+        (hwrow i) (hf0 i) (hm0 i) (hmd i) (hvar i)
+  have hsumR : (∑ i, R i) = 0 := by
+    have hh := HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => hmd i)
+    have he (t : ℝ) : (∑ i, ∑ j, w i t j * p t j) = 1 := by
+      rw [Finset.sum_comm]
+      simp_rw [← Finset.sum_mul]
+      change (∑ j, (∑ i, spectrumWeights (W t) i j) * p t j) = 1
+      simp_rw [spectrumWeights_col (W t) (hW t), one_mul]
+      exact hn t
+    simp_rw [he] at hh
+    exact hh.unique (hasDerivAt_const 0 (1 : ℝ))
+  have hf := (HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => hrow i)).neg
+  have he (t : ℝ) : (∑ i, ∑ j, w i t j * (p t j * Real.log (p t j))) =
+      ∑ j, p t j * Real.log (p t j) := weightedEntropy_sum_rows (W t) (hW t) (p t)
+  simp_rw [he, add_mul, one_mul, Finset.sum_add_distrib, hsumR, add_zero] at hf
+  exact hf
+
+#print axioms gramEntry_hasDerivAt
+#print axioms gramRate_diag_re
+#print axioms gramEntropy_hasDerivAt
+end GramEntropyDerivative
 
 end PC005536Research
