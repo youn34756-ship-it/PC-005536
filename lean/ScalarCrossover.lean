@@ -1667,4 +1667,136 @@ theorem gramRate_compressed (X : Matrix m m ℂ) (Y : Matrix n m ℂ)
 #print axioms gramRate_compressed
 end PhysicalCompression
 
+
+section JointEntropyTheorem
+open scoped BigOperators Matrix Matrix.Norms.L2Operator
+open Matrix
+variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+
+noncomputable def gramEig (A : Matrix m n ℂ) : m → ℝ :=
+  (Matrix.isHermitian_mul_conjTranspose_self A).eigenvalues
+
+noncomputable def gramUnitary (A : Matrix m n ℂ) : Matrix.unitaryGroup m ℂ :=
+  (Matrix.isHermitian_mul_conjTranspose_self A).eigenvectorUnitary
+
+theorem gramEig_nonneg (A : Matrix m n ℂ) (i : m) : 0 ≤ gramEig A i :=
+  (Matrix.posSemidef_self_mul_conjTranspose A).eigenvalues_nonneg i
+
+theorem gramEig_spectral (A : Matrix m n ℂ) :
+    A * Aᴴ = (gramUnitary A : Matrix m m ℂ) *
+      Matrix.diagonal (fun i => (gramEig A i : ℂ)) *
+      (gramUnitary A : Matrix m m ℂ)ᴴ := by
+  simpa only [gramUnitary, gramEig, Unitary.conjStarAlgAut_apply,
+    Function.comp_apply] using (Matrix.isHermitian_mul_conjTranspose_self A).spectral_theorem
+
+/-- Full ancillary-independent physical theorem at arbitrary normalized spectral
+cap g >= 1.  The registered epsilon-log(d) theorem is its specialization. -/
+theorem jointEntropyRateBound (H : Matrix (m × n) (m × n) ℂ) (A : Matrix m n ℂ) (g : ℝ)
+    (hg : 1 ≤ g) (hH : H.IsHermitian) (hHn : ‖H‖ ≤ 1)
+    (hSpec : ∀ u : m → ℂ, ∀ v : n → ℂ,
+      (∑ i, ‖u i‖ ^ 2) = 1 → (∑ j, ‖v j‖ ^ 2) = 1 →
+      (∑ i, Real.sqrt (gramEig (ampAct H (Matrix.of fun a b => u a * v b)) i)) ≤ g)
+    (hA : ∑ i, ∑ j, ‖A i j‖ ^ 2 = 1) :
+    ∃ rate : ℝ,
+      HasDerivAt (fun t => -(∑ i, gramEig (ampEvolve H A t) i *
+        Real.log (gramEig (ampEvolve H A t) i))) rate 0 ∧
+      |rate| ≤ 4 * Real.sqrt g := by
+  classical
+  let a : m → ℝ := gramEig A
+  let x : m → ℝ := fun i => Real.sqrt (a i)
+  have ha : ∀ i, 0 ≤ a i := gramEig_nonneg A
+  have hx : ∀ i, 0 ≤ x i := fun _ => Real.sqrt_nonneg _
+  have hx2 (i : m) : (x i)^2 = a i := Real.sq_sqrt (ha i)
+  have hxn : ∑ i, (x i)^2 = 1 := by
+    simp_rw [hx2, a, gramEig, gram_eigenvalues_sum]
+    exact hA
+  obtain ⟨X, hX, hX', hD0⟩ := leftSchmidtRows A
+  let D : Matrix m n ℂ := Xᴴ * A
+  let Y : Matrix n m ℂ := rightSchmidtFrame D x
+  let E := productFrame X Y
+  let M := Eᴴ * H * E
+  have hD : D * Dᴴ = Matrix.diagonal (fun i => (((x i)^2 : ℝ) : ℂ)) := by
+    simpa only [hx2, a, gramEig] using hD0
+  have hY : Yᴴ * Y = Matrix.diagonal (fun i => if x i = 0 then 0 else 1) :=
+    rightSchmidtFrame_gram D x hD
+  have hDrec : Matrix.diagonal (fun i => (x i : ℂ)) * Yᴴ = D :=
+    schmidtFrame_reconstruct D x hD
+  have hArec : A = X * Matrix.diagonal (fun i => (x i : ℂ)) * Yᴴ := by
+    rw [Matrix.mul_assoc, hDrec]
+    dsimp [D]
+    rw [← Matrix.mul_assoc, hX', Matrix.one_mul]
+  have hEn : ‖E‖ ≤ 1 :=
+    productFrame_norm_le_of_diag X Y _ hX hY (fun i => by split_ifs <;> norm_num)
+  have hMn : ‖M‖ ≤ 1 := compress_norm_le_of_contraction E H hEn hHn
+  have hMH : M.IsHermitian := Matrix.isHermitian_conjTranspose_mul_mul E hH
+  have hcol : ∀ j, ∑ i, ‖M i j‖ ≤ g :=
+    compressed_spectral_bound X Y x H g (zero_le_one.trans hg) hX hY hSpec
+  let T : ℝ → Matrix m n ℂ := ampEvolve H A
+  let B : ℝ → Matrix m n ℂ := fun t => Xᴴ * T t
+  let C : Matrix m n ℂ := Xᴴ * ((-Complex.I) • ampAct H A)
+  let p : ℝ → m → ℝ := fun t => gramEig (T t)
+  let U : ℝ → Matrix m m ℂ := fun t => gramUnitary (T t)
+  let W : ℝ → Matrix m m ℂ := fun t => Xᴴ * U t
+  have hB0 : B 0 = D := by simp [B, T, D, ampEvolve_zero]
+  have hB (i : m) (j : n) : HasDerivAt (fun t => B t i j) (C i j) 0 := by
+    apply fixedLeft_hasDerivAt Xᴴ T ((-Complex.I) • ampAct H A)
+    intro i j
+    simpa [T, Matrix.smul_apply, smul_eq_mul] using ampEvolve_hasDerivAt H A i j
+  have hp (t : ℝ) (i : m) : 0 ≤ p t i := gramEig_nonneg (T t) i
+  have hpN (t : ℝ) : ∑ i, p t i = 1 := by
+    change (∑ i, gramEig (T t) i) = 1
+    unfold gramEig
+    rw [gram_eigenvalues_sum]
+    exact ampEvolve_normalized H hH A hA t
+  have hU (t : ℝ) : (U t)ᴴ * U t = 1 := Unitary.coe_star_mul_self (gramUnitary (T t))
+  have hU' (t : ℝ) : U t * (U t)ᴴ = 1 := Unitary.coe_mul_star_self (gramUnitary (T t))
+  have hW (t : ℝ) : (W t)ᴴ * W t = 1 := by
+    dsimp [W]
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+      Matrix.mul_assoc, ← Matrix.mul_assoc X Xᴴ, hX', Matrix.one_mul, hU]
+  have hW' (t : ℝ) : W t * (W t)ᴴ = 1 := by
+    dsimp [W]
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+      Matrix.mul_assoc, ← Matrix.mul_assoc (U t) (U t)ᴴ, hU', Matrix.one_mul, hX]
+  have hG (t : ℝ) : B t * (B t)ᴴ =
+      W t * Matrix.diagonal (fun i => (p t i : ℂ)) * (W t)ᴴ := by
+    have hh := gramEig_spectral (T t)
+    change T t * (T t)ᴴ = U t * Matrix.diagonal (fun i => (p t i : ℂ)) * (U t)ᴴ at hh
+    calc
+      B t * (B t)ᴴ = Xᴴ * (T t * (T t)ᴴ) * X := by
+        simp only [B, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+      _ = W t * Matrix.diagonal (fun i => (p t i : ℂ)) * (W t)ᴴ := by
+        rw [hh]
+        simp only [W, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+  have hG0 : B 0 * (B 0)ᴴ = Matrix.diagonal (fun i => (a i : ℂ)) := by
+    rw [hB0]
+    exact hD0
+  have hder := gramEntropy_hasDerivAt B C p W a ha hB hp hpN hW hW' hG hG0
+  let rate : ℝ := (-4 : ℝ) * ∑ i, ∑ j, x i * x j * (M i j).im * Real.log (x i)
+  have hlog (i : m) : Real.log (a i) = 2 * Real.log (x i) := by
+    rw [← hx2 i, Real.log_pow]
+    norm_num
+  have hR (i : m) : (gramRate (B 0) C i i).re =
+      2 * ∑ j, x i * x j * (M i j).im := by
+    rw [hB0]
+    exact gramRate_compressed X Y H x A hArec hX i
+  have hrate : -(∑ i, Real.log (a i) * (gramRate (B 0) C i i).re) = rate := by
+    unfold rate
+    simp_rw [hlog, hR, Finset.mul_sum]
+    rw [Finset.mul_sum]
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  refine ⟨rate, ?_, ?_⟩
+  · rw [hrate] at hder
+    exact hder
+  · exact matrixEntropyRateBound x M g hg hx hxn hMH hMn hcol
+
+#print axioms jointEntropyRateBound
+end JointEntropyTheorem
+
 end PC005536Research
