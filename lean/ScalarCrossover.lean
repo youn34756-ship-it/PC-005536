@@ -452,4 +452,162 @@ theorem blockLift_norm_le (V : Matrix p p ℂ) (e : m ≃ p × q) :
 #print axioms blockLift_norm_le
 end MatrixBridge
 
+
+section SchmidtBridge
+open scoped BigOperators Matrix Matrix.Norms.L2Operator
+open Matrix
+
+variable {m n k : Type*}
+variable [Fintype m] [DecidableEq m]
+variable [Fintype n] [DecidableEq n]
+variable [Fintype k] [DecidableEq k]
+
+/-- Diagonal of the left Gram matrix in terms of amplitude norms. -/
+theorem gram_diag_re (A : Matrix m n ℂ) (i : m) :
+    ((A * Aᴴ) i i).re = ∑ j, ‖A i j‖ ^ 2 := by
+  rw [Matrix.mul_apply]
+  change Complex.reCLM (∑ j, A i j * star (A i j)) = _
+  rw [map_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  change (A i j * (starRingEnd ℂ) (A i j)).re = _
+  rw [Complex.mul_conj']
+  simp
+
+theorem gram_eigenvalues_sum (A : Matrix m n ℂ) :
+    (∑ i, (Matrix.isHermitian_mul_conjTranspose_self A).eigenvalues i) =
+      ∑ i, ∑ j, ‖A i j‖ ^ 2 := by
+  let h := Matrix.isHermitian_mul_conjTranspose_self A
+  have ht := h.trace_eq_sum_eigenvalues
+  calc
+    (∑ i, h.eigenvalues i) =
+        Complex.reCLM (∑ i, (h.eigenvalues i : ℂ)) := by simp [map_sum]
+    _ = Complex.reCLM (A * Aᴴ).trace := congrArg Complex.reCLM ht.symm
+    _ = ∑ i, ∑ j, ‖A i j‖ ^ 2 := by
+      unfold Matrix.trace
+      rw [map_sum]
+      exact Finset.sum_congr rfl (fun i _ => gram_diag_re A i)
+
+theorem leftSchmidtRows (A : Matrix m n ℂ) :
+    ∃ U : Matrix m m ℂ, Uᴴ * U = 1 ∧ U * Uᴴ = 1 ∧
+      (Uᴴ * A) * (Uᴴ * A)ᴴ =
+        Matrix.diagonal (fun i => ((Matrix.isHermitian_mul_conjTranspose_self A).eigenvalues i : ℂ)) := by
+  let h := Matrix.isHermitian_mul_conjTranspose_self A
+  let U := h.eigenvectorUnitary
+  refine ⟨(U : Matrix m m ℂ), ?_, ?_, ?_⟩
+  · exact Unitary.coe_star_mul_self U
+  · exact Unitary.coe_mul_star_self U
+  · have hd := h.conjStarAlgAut_star_eigenvectorUnitary
+    rw [Matrix.conjStarAlgAut_star_apply] at hd
+    change (U : Matrix m m ℂ)ᴴ * (A * Aᴴ) * (U : Matrix m m ℂ) =
+      Matrix.diagonal (fun i => (h.eigenvalues i : ℂ)) at hd
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
+    simpa only [Matrix.mul_assoc] using hd
+
+noncomputable def colL2 (A : Matrix m n ℂ) (j : n) : ℝ :=
+  Real.sqrt (∑ i, ‖A i j‖ ^ 2)
+
+noncomputable def rowL2 (A : Matrix m n ℂ) (i : m) : ℝ :=
+  Real.sqrt (∑ j, ‖A i j‖ ^ 2)
+
+theorem colL2_le_opNorm (A : Matrix m n ℂ) (j : n) : colL2 A j ≤ ‖A‖ := by
+  classical
+  let v : EuclideanSpace ℂ n :=
+    (EuclideanSpace.equiv n ℂ).symm (Pi.single j 1)
+  have hv : ‖v‖ = 1 := by
+    rw [EuclideanSpace.norm_eq]
+    change Real.sqrt (∑ i, ‖Pi.single j (1 : ℂ) i‖ ^ 2) = 1
+    simp [Pi.single_apply, apply_ite]
+  have h := Matrix.l2_opNorm_mulVec A v
+  rw [hv, mul_one, EuclideanSpace.norm_eq] at h
+  change Real.sqrt (∑ i, ‖(A *ᵥ Pi.single j 1) i‖ ^ 2) ≤ ‖A‖ at h
+  simpa [colL2, Matrix.mulVec_single_one] using h
+
+theorem rowL2_mul_le (A : Matrix m n ℂ) (Y : Matrix n k ℂ) (i : m) :
+    rowL2 (A * Y) i ≤ ‖Y‖ * rowL2 A i := by
+  let v : EuclideanSpace ℂ n := (EuclideanSpace.equiv n ℂ).symm (fun j => star (A i j))
+  let w : EuclideanSpace ℂ k := (EuclideanSpace.equiv k ℂ).symm (Yᴴ *ᵥ v)
+  have hv : ‖v‖ = rowL2 A i := by
+    rw [EuclideanSpace.norm_eq]
+    change Real.sqrt (∑ j, ‖star (A i j)‖ ^ 2) = _
+    simp [rowL2, norm_star]
+  have hentry (j : k) : w j = star ((A * Y) i j) := by
+    change (∑ l, star (Y l j) * star (A i l)) = star (∑ l, A i l * Y l j)
+    simp [star_sum, star_mul]
+  have hw : ‖w‖ = rowL2 (A * Y) i := by
+    rw [EuclideanSpace.norm_eq]
+    simp [rowL2, hentry, norm_star]
+  have h := Matrix.l2_opNorm_mulVec Yᴴ v
+  change ‖w‖ ≤ ‖Yᴴ‖ * ‖v‖ at h
+  rwa [hw, Matrix.l2_opNorm_conjTranspose, hv] at h
+
+theorem diagonalProduct_le (E : Matrix k m ℂ) (F : Matrix m k ℂ) :
+    (∑ i, ‖(E * F) i i‖) ≤ ∑ j, colL2 E j * rowL2 F j := by
+  calc
+    (∑ i, ‖(E * F) i i‖) ≤ ∑ i, ∑ j, ‖E i j‖ * ‖F j i‖ := by
+      apply Finset.sum_le_sum
+      intro i _
+      rw [Matrix.mul_apply]
+      simpa only [norm_mul] using norm_sum_le Finset.univ (fun j => E i j * F j i)
+    _ = ∑ j, ∑ i, ‖E i j‖ * ‖F j i‖ := Finset.sum_comm
+    _ ≤ ∑ j, colL2 E j * rowL2 F j := by
+      apply Finset.sum_le_sum
+      intro j _
+      exact Real.sum_mul_le_sqrt_mul_sqrt Finset.univ (fun i => ‖E i j‖) (fun i => ‖F j i‖)
+
+/-- Nuclear diagonal bound for arbitrary contractions; a direct consequence
+of left Gram diagonalization and Cauchy--Schwarz. -/
+theorem diagonalCompression_le_schmidtSum (A : Matrix m n ℂ)
+    (X : Matrix m k ℂ) (Y : Matrix n k ℂ) (hX : ‖X‖ ≤ 1) (hY : ‖Y‖ ≤ 1) :
+    (∑ i, ‖(Xᴴ * A * Y) i i‖) ≤
+      ∑ j, Real.sqrt ((Matrix.isHermitian_mul_conjTranspose_self A).eigenvalues j) := by
+  obtain ⟨U, hU, hU', hD⟩ := leftSchmidtRows A
+  let D : Matrix m n ℂ := Uᴴ * A
+  let E : Matrix k m ℂ := Xᴴ * U
+  let F : Matrix m k ℂ := D * Y
+  have hUnorm : ‖U‖ ≤ 1 := orthonormalColumns_norm_le_one U hU
+  have hEnorm : ‖E‖ ≤ 1 := by
+    calc
+      ‖E‖ ≤ ‖Xᴴ‖ * ‖U‖ := Matrix.l2_opNorm_mul _ _
+      _ = ‖X‖ * ‖U‖ := by rw [Matrix.l2_opNorm_conjTranspose]
+      _ ≤ 1 := by
+        calc
+          ‖X‖ * ‖U‖ ≤ (1 : ℝ) * 1 := by gcongr
+          _ = 1 := by norm_num
+  have hrow (j : m) : rowL2 D j =
+      Real.sqrt ((Matrix.isHermitian_mul_conjTranspose_self A).eigenvalues j) := by
+    have hh := gram_diag_re D j
+    change D * Dᴴ = _ at hD
+    rw [hD, Matrix.diagonal_apply_eq, Complex.ofReal_re] at hh
+    rw [rowL2, ← hh]
+  have hF (j : m) : rowL2 F j ≤ rowL2 D j := by
+    calc
+      rowL2 F j ≤ ‖Y‖ * rowL2 D j := rowL2_mul_le D Y j
+      _ ≤ 1 * rowL2 D j :=
+        mul_le_mul_of_nonneg_right hY (Real.sqrt_nonneg _)
+      _ = rowL2 D j := one_mul _
+  have hEF : E * F = Xᴴ * A * Y := by
+    dsimp [E, F, D]
+    simp only [Matrix.mul_assoc]
+    rw [← Matrix.mul_assoc U Uᴴ A, hU', Matrix.one_mul]
+  calc
+    (∑ i, ‖(Xᴴ * A * Y) i i‖) =
+        ∑ i, ‖(E * F) i i‖ := by rw [hEF]
+    _ ≤ ∑ j, colL2 E j * rowL2 F j := diagonalProduct_le E F
+    _ ≤ ∑ j, rowL2 D j := by
+      apply Finset.sum_le_sum
+      intro j _
+      have hc := (colL2_le_opNorm E j).trans hEnorm
+      calc
+        colL2 E j * rowL2 F j ≤ 1 * rowL2 F j :=
+          mul_le_mul_of_nonneg_right hc (Real.sqrt_nonneg _)
+        _ = rowL2 F j := one_mul _
+        _ ≤ rowL2 D j := hF j
+    _ = _ := Finset.sum_congr rfl (fun j _ => hrow j)
+
+#print axioms gram_eigenvalues_sum
+#print axioms leftSchmidtRows
+#print axioms diagonalCompression_le_schmidtSum
+end SchmidtBridge
+
 end PC005536Research
