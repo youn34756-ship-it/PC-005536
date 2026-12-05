@@ -180,7 +180,10 @@ theorem stripKernel_hasDerivAt (x : ι → ℝ) (M : ι → ι → ℂ) (z : ℂ
   let a : ℂ := ((Real.log (x i) - Real.log (x j) : ℝ) : ℂ)
   have ha : HasDerivAt (fun w : ℂ => a * w) a z := by
     simpa [id] using ((hasDerivAt_id z).const_mul a)
-  simpa [kernelTerm, a, mul_assoc] using
+  change HasDerivAt
+    (fun w : ℂ => (x i : ℂ) * (x j : ℂ) * M i j * Complex.exp (a * w))
+    ((x i : ℂ) * (x j : ℂ) * M i j * Complex.exp (a * z) * a) z
+  simpa only [mul_assoc] using
     (ha.cexp.const_mul ((x i : ℂ) * (x j : ℂ) * M i j))
 
 theorem stripKernel_bounded (x : ι → ℝ) (M : ι → ι → ℂ)
@@ -200,7 +203,8 @@ theorem stripKernel_bounded (x : ι → ℝ) (M : ι → ι → ℂ)
       apply Finset.sum_le_sum
       intro j _
       rw [kernelTerm_norm x M hx]
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply mul_le_mul_of_nonneg_left _
+        (mul_nonneg (mul_nonneg (hx i).le (hx j).le) (norm_nonneg _))
       apply Real.exp_le_exp.mpr
       calc
         (Real.log (x i) - Real.log (x j)) * z.re ≤
@@ -217,7 +221,7 @@ theorem stripKernel_right (x : ι → ℝ) (M : ι → ι → ℂ) (g : ℝ)
   have hterm (i j : ι) : ‖kernelTerm x M i j z‖ = (x i)^2 * ‖M i j‖ := by
     rw [kernelTerm_norm x M hx, hz, mul_one, Real.exp_sub,
       Real.exp_log (hx i), Real.exp_log (hx j)]
-    field_simp
+    field_simp [ne_of_gt (hx j)]
     <;> ring
   calc
     ‖stripKernel x M z‖ ≤ ∑ i, ∑ j, ‖kernelTerm x M i j z‖ := by
@@ -240,7 +244,7 @@ theorem stripKernel_left (x : ι → ℝ) (M : ι → ι → ℂ) (g : ℝ)
     rw [show (Real.log (x i) - Real.log (x j)) * (-1) =
       Real.log (x j) - Real.log (x i) by ring,
       Real.exp_sub, Real.exp_log (hx i), Real.exp_log (hx j)]
-    field_simp
+    field_simp [ne_of_gt (hx i)]
     <;> ring
   calc
     ‖stripKernel x M z‖ ≤ ∑ i, ∑ j, ‖kernelTerm x M i j z‖ := by
@@ -369,7 +373,8 @@ theorem quadratic_form_norm_le_one (M : Matrix ι ι ℂ) (hM : ‖M‖ ≤ 1)
   have hw : ‖w‖ ≤ 1 := by
     have h := Matrix.l2_opNorm_mulVec M v
     change ‖w‖ ≤ ‖M‖ * ‖v‖ at h
-    rwa [hv, mul_one] at h
+    rw [hv, mul_one] at h
+    exact h.trans hM
   calc
     ‖∑ i, ∑ j, (starRingEnd ℂ) (u i) * M i j * u j‖ =
         ‖⟪v, w⟫_ℂ‖ := by
