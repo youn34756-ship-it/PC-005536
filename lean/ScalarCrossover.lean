@@ -411,10 +411,13 @@ theorem blockLift_norm_le (V : Matrix p p ℂ) (e : m ≃ p × q) :
   classical
   let K := blockLift V e
   change ‖K‖ ≤ ‖V‖
-  rw [← Matrix.l2_opNorm_toEuclideanCLM]
-  refine (Matrix.toEuclideanCLM K).opNorm_le_bound (norm_nonneg V) ?_
+  rw [← Matrix.l2_opNorm_toEuclideanCLM K]
+  let T : EuclideanSpace ℂ m →L[ℂ] EuclideanSpace ℂ m :=
+    Matrix.toEuclideanCLM (n := m) (𝕜 := ℂ) K
+  change ‖T‖ ≤ ‖V‖
+  refine T.opNorm_le_bound (norm_nonneg V) ?_
   intro x
-  let y : EuclideanSpace ℂ m := Matrix.toEuclideanCLM K x
+  let y : EuclideanSpace ℂ m := T x
   change ‖y‖ ≤ ‖V‖ * ‖x‖
   apply (sq_le_sq₀ (norm_nonneg y) (mul_nonneg (norm_nonneg V) (norm_nonneg x))).mp
   rw [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
@@ -430,7 +433,7 @@ theorem blockLift_norm_le (V : Matrix p p ℂ) (e : m ≃ p × q) :
     rw [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq] at hw2
     exact hw2
   have hy (i : m) : y i = (K *ᵥ x) i := by
-    change (WithLp.ofLp (Matrix.toEuclideanCLM K x)) i = _
+    change (WithLp.ofLp ((Matrix.toEuclideanCLM (n := m) (𝕜 := ℂ) K) x)) i = _
     rw [Matrix.ofLp_toEuclideanCLM]
   calc
     (∑ i : m, ‖y i‖ ^ 2) =
