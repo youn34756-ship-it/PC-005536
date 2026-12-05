@@ -1187,6 +1187,7 @@ theorem weightedEntropy_at_reference (w p : m → ℝ) (a : ℝ)
   classical
   have hterm (j : m) : w j * (p j - a)^2 = 0 := by
     exact le_antisymm ((Finset.single_le_sum
+      (f := fun k => w k * (p k - a)^2)
       (fun k _ => mul_nonneg (hw k) (sq_nonneg _)) (Finset.mem_univ j)).trans_eq hz)
       (mul_nonneg (hw j) (sq_nonneg _))
   calc
@@ -1517,5 +1518,153 @@ theorem fixedLeft_hasDerivAt (X : Matrix m m ℂ) (A : ℝ → Matrix m n ℂ) (
 #print axioms ampEvolve_normalized
 #print axioms fixedLeft_hasDerivAt
 end EvolutionBridge
+
+
+section PhysicalCompression
+open scoped BigOperators Matrix Matrix.Norms.L2Operator
+open Matrix
+variable {m n k : Type*}
+variable [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+variable [Fintype k] [DecidableEq k]
+
+theorem frameAdjoint_apply (X : Matrix m k ℂ) (Y : Matrix n k ℂ)
+    (A : Matrix m n ℂ) (i : k) :
+    ((productFrame X Y)ᴴ *ᵥ (fun q => A q.1 q.2)) i =
+      (Xᴴ * A * Y) i i := by
+  change (∑ q : m × n, star ((productFrame X Y) q i) * A q.1 q.2) = _
+  rw [Fintype.sum_prod_type]
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.sum_mul,
+    productFrame, Matrix.of_apply, star_mul, star_star]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro b _
+  apply Finset.sum_congr rfl
+  intro a _
+  ring
+
+theorem frame_reconstruct (X : Matrix m k ℂ) (Y : Matrix n k ℂ)
+    (x : k → ℝ) (A : Matrix m n ℂ)
+    (hA : A = X * Matrix.diagonal (fun i => (x i : ℂ)) * Yᴴ) :
+    (fun q : m × n => A q.1 q.2) = productFrame X Y *ᵥ (fun i => (x i : ℂ)) := by
+  funext q
+  rw [hA, Matrix.mul_apply]
+  change (∑ i, (X * Matrix.diagonal (fun i => (x i : ℂ))) q.1 i * star (Y q.2 i)) =
+    ∑ i, (productFrame X Y) q i * (x i : ℂ)
+  simp only [Matrix.mul_diagonal, productFrame, Matrix.of_apply]
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
+theorem compressed_action (X : Matrix m k ℂ) (Y : Matrix n k ℂ)
+    (H : Matrix (m × n) (m × n) ℂ) (x : k → ℝ) (A : Matrix m n ℂ)
+    (hA : A = X * Matrix.diagonal (fun i => (x i : ℂ)) * Yᴴ) (i : k) :
+    (((productFrame X Y)ᴴ * H * productFrame X Y) *ᵥ (fun j => (x j : ℂ))) i =
+      (Xᴴ * ampAct H A * Y) i i := by
+  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← frame_reconstruct X Y x A hA]
+  exact frameAdjoint_apply X Y (ampAct H A) i
+
+theorem compressed_column (X : Matrix m k ℂ) (Y : Matrix n k ℂ)
+    (H : Matrix (m × n) (m × n) ℂ) (i j : k) :
+    ((productFrame X Y)ᴴ * H * productFrame X Y) i j =
+      (Xᴴ * ampAct H (Matrix.of fun a b => X a j * star (Y b j)) * Y) i i := by
+  have he := frameAdjoint_apply X Y (ampAct H (Matrix.of fun a b => X a j * star (Y b j))) i
+  rw [← he]
+  have hcol : ((productFrame X Y)ᴴ * H * productFrame X Y).col j =
+      ((productFrame X Y)ᴴ * H * productFrame X Y) *ᵥ Pi.single j 1 := by
+    rw [Matrix.mulVec_single_one]
+  have hh := congrFun hcol i
+  change ((productFrame X Y)ᴴ * H * productFrame X Y) i j = _ at hh
+  rw [hh, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.mulVec_single_one]
+  rfl
+
+theorem column_norm_sum (X : Matrix m k ℂ) (j : k) :
+    (∑ i, ‖X i j‖ ^ 2) = ((Xᴴ * X) j j).re := by
+  have h := gram_diag_re Xᴴ j
+  simpa [Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_apply, norm_star] using h.symm
+
+theorem compressed_spectral_bound (X : Matrix m k ℂ) (Y : Matrix n k ℂ) (x : k → ℝ)
+    (H : Matrix (m × n) (m × n) ℂ) (g : ℝ) (hg : 0 ≤ g)
+    (hX : Xᴴ * X = 1)
+    (hY : Yᴴ * Y = Matrix.diagonal (fun i => if x i = 0 then 0 else 1))
+    (hSpec : ∀ u : m → ℂ, ∀ v : n → ℂ,
+      (∑ i, ‖u i‖ ^ 2) = 1 → (∑ j, ‖v j‖ ^ 2) = 1 →
+      (∑ i, Real.sqrt ((Matrix.isHermitian_mul_conjTranspose_self
+        (ampAct H (Matrix.of fun a b => u a * v b))).eigenvalues i)) ≤ g)
+    (j : k) :
+    ∑ i, ‖((productFrame X Y)ᴴ * H * productFrame X Y) i j‖ ≤ g := by
+  classical
+  have hXn := orthonormalColumns_norm_le_one X hX
+  have hYn := contraction_of_gram_diagonal Y _ hY (fun i => by split_ifs <;> norm_num)
+  by_cases hj : x j = 0
+  · have hsum := column_norm_sum Y j
+    rw [hY, Matrix.diagonal_apply_eq, if_pos hj, Complex.zero_re] at hsum
+    have hzero (b : n) : Y b j = 0 := by
+      have h := Finset.single_le_sum (s := Finset.univ)
+        (f := fun i => ‖Y i j‖^2) (fun _ _ => sq_nonneg _) (Finset.mem_univ b)
+      rw [hsum] at h
+      exact norm_eq_zero.mp (by nlinarith [norm_nonneg (Y b j)])
+    have hterm (i : k) : ((productFrame X Y)ᴴ * H * productFrame X Y) i j = 0 := by
+      rw [Matrix.mul_apply]
+      simp [productFrame, hzero]
+    simpa [hterm] using hg
+  · have hu := column_norm_sum X j
+    rw [hX, Matrix.one_apply_eq, Complex.one_re] at hu
+    have hv := column_norm_sum Y j
+    rw [hY, Matrix.diagonal_apply_eq, if_neg hj, Complex.one_re] at hv
+    let A : Matrix m n ℂ := ampAct H (Matrix.of fun a b => X a j * star (Y b j))
+    have hS := hSpec (fun a => X a j) (fun b => star (Y b j)) hu
+      (by simpa only [norm_star] using hv)
+    calc
+      (∑ i, ‖((productFrame X Y)ᴴ * H * productFrame X Y) i j‖) =
+        ∑ i, ‖(Xᴴ * A * Y) i i‖ := by
+          exact Finset.sum_congr rfl (fun i _ => congrArg norm (compressed_column X Y H i j))
+      _ ≤ ∑ i, Real.sqrt ((Matrix.isHermitian_mul_conjTranspose_self A).eigenvalues i) :=
+        diagonalCompression_le_schmidtSum A X Y hXn hYn
+      _ ≤ g := hS
+
+theorem gramRate_compressed (X : Matrix m m ℂ) (Y : Matrix n m ℂ)
+    (H : Matrix (m × n) (m × n) ℂ) (x : m → ℝ) (A : Matrix m n ℂ)
+    (hA : A = X * Matrix.diagonal (fun i => (x i : ℂ)) * Yᴴ)
+    (hX : Xᴴ * X = 1) (i : m) :
+    (gramRate (Xᴴ * A) (Xᴴ * ((-Complex.I) • ampAct H A)) i i).re =
+      2 * ∑ j, x i * x j * (((productFrame X Y)ᴴ * H * productFrame X Y) i j).im := by
+  let M := (productFrame X Y)ᴴ * H * productFrame X Y
+  let B := Xᴴ * A
+  let C := Xᴴ * ((-Complex.I) • ampAct H A)
+  have hB : B = Matrix.diagonal (fun i => (x i : ℂ)) * Yᴴ := by
+    dsimp [B]
+    rw [hA, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hX, Matrix.one_mul]
+  have hC : C = (-Complex.I) • (Xᴴ * ampAct H A) := by
+    simp [C, Matrix.mul_smul]
+  have hCy : C * Y = (-Complex.I) • (Xᴴ * ampAct H A * Y) := by
+    rw [hC, Matrix.smul_mul]
+  have hdiag : (C * Bᴴ) i i =
+      (-Complex.I) * (M *ᵥ (fun j => (x j : ℂ))) i * (x i : ℂ) := by
+    rw [hB, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+      ← Matrix.mul_assoc, hCy, Matrix.mul_diagonal]
+    simp only [Matrix.conjTranspose_diagonal, Matrix.smul_apply, smul_eq_mul,
+      Complex.star_def, Complex.conj_ofReal]
+    rw [← compressed_action X Y H x A hA i]
+  change (gramRate B C i i).re = _
+  rw [gramRate_diag_re, ← show ((C * Bᴴ) i i).re = (∑ j, (C i j * star (B i j)).re) by
+    rw [Matrix.mul_apply]
+    change Complex.reCLM (∑ j, C i j * star (B i j)) = _
+    rw [map_sum]
+    rfl, hdiag]
+  congr 1
+  rw [show ((-Complex.I) * (M *ᵥ (fun j => (x j : ℂ))) i * (x i : ℂ)).re =
+    x i * ((M *ᵥ (fun j => (x j : ℂ))) i).im by simp [Complex.mul_re, Complex.mul_im]; ring]
+  change x i * Complex.imCLM (∑ j, M i j * (x j : ℂ)) = _
+  rw [map_sum, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  simp [Complex.mul_im, M]
+  <;> ring
+
+#print axioms frameAdjoint_apply
+#print axioms frame_reconstruct
+#print axioms compressed_spectral_bound
+#print axioms gramRate_compressed
+end PhysicalCompression
 
 end PC005536Research
