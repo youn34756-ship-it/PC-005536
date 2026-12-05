@@ -802,7 +802,7 @@ theorem zeroEntropy_remainder (ε y : ℝ) (hε : 0 < ε) (hy : 0 ≤ y) (hy1 : 
     have hh : 4*b*ε ≤ ε*ε + 4*a := by nlinarith [hb2]
     have hm : (ε + (4 / ε) * a) * ε = ε*ε + 4*a := by
       field_simp [hε.ne']
-    apply (mul_le_mul_right₀ hε).mp
+    apply (mul_le_mul_iff_of_pos_right hε).mp
     rw [hm]
     exact hh
   calc
@@ -931,7 +931,7 @@ theorem weightedZero_hasDerivAt (w p : ℝ → ι → ℝ)
     (hm : (fun t : ℝ => ∑ i, w t i * p t i) =o[𝓝 0] (fun t => t))
     (hs : (fun t : ℝ => Real.sqrt (∑ i, w t i * p t i)) =O[𝓝 0] (fun t => t)) :
     HasDerivAt (fun t => ∑ i, w t i * (p t i * Real.log (p t i))) 0 0 := by
-  obtain ⟨C, hC⟩ := hs
+  obtain ⟨C, hC⟩ := hs.isBigOWith
   have hC' : 0 < max 1 C := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
   apply HasDerivAt.of_isLittleO
   simp only [h0, sub_zero, smul_zero]
@@ -1000,9 +1000,15 @@ theorem zeroRow_of_gram_diagonal (D : Matrix m n ℂ) (x : m → ℝ)
   have hz : ‖D i j‖ ^ 2 ≤ 0 := by
     calc
       ‖D i j‖ ^ 2 ≤ ∑ l, ‖D i l‖ ^ 2 :=
-        Finset.single_le_sum (fun l _ => sq_nonneg _) (Finset.mem_univ j)
+        Finset.single_le_sum (f := fun l => ‖D i l‖^2) (fun l _ => sq_nonneg _) (Finset.mem_univ j)
       _ = 0 := h.symm
   exact norm_eq_zero.mp (by nlinarith [norm_nonneg (D i j)])
+
+theorem rightSchmidtFrame_star (D : Matrix m n ℂ) (x : m → ℝ) (i : m) (j : n) :
+    star (rightSchmidtFrame D x j i) = D i j / (x i : ℂ) := by
+  change (starRingEnd ℂ) ((starRingEnd ℂ) (D i j) / (x i : ℂ)) =
+    D i j / (x i : ℂ)
+  simp
 
 theorem rightSchmidtFrame_gram (D : Matrix m n ℂ) (x : m → ℝ)
     (hD : D * Dᴴ = Matrix.diagonal (fun i => (((x i)^2 : ℝ) : ℂ))) :
@@ -1010,12 +1016,17 @@ theorem rightSchmidtFrame_gram (D : Matrix m n ℂ) (x : m → ℝ)
       Matrix.diagonal (fun i => if x i = 0 then 0 else 1) := by
   classical
   ext i j
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, rightSchmidtFrame,
-    Matrix.of_apply, star_div, star_star, Complex.star_def, map_ofReal]
-  have hf (l : n) : D i l / (x i : ℂ) * (star (D j l) / (x j : ℂ)) =
-      (D i l * star (D j l)) / ((x i : ℂ) * (x j : ℂ)) := by ring
-  simp_rw [hf, ← Finset.sum_div]
-  change (D * Dᴴ) i j / ((x i : ℂ) * (x j : ℂ)) = _
+  rw [Matrix.mul_apply]
+  simp only [Matrix.conjTranspose_apply, rightSchmidtFrame_star]
+  have he : (∑ l, D i l / (x i : ℂ) * rightSchmidtFrame D x l j) =
+      (D * Dᴴ) i j / ((x i : ℂ) * (x j : ℂ)) := by
+    rw [Matrix.mul_apply, Finset.sum_div]
+    apply Finset.sum_congr rfl
+    intro l _
+    change D i l / (x i : ℂ) * (star (D j l) / (x j : ℂ)) =
+      (D i l * star (D j l)) / ((x i : ℂ) * (x j : ℂ))
+    ring
+  rw [he]
   rw [hD]
   by_cases hij : i = j
   · subst j
@@ -1039,8 +1050,7 @@ theorem schmidtFrame_reconstruct (D : Matrix m n ℂ) (x : m → ℝ)
     Matrix.diagonal (fun i => (x i : ℂ)) * (rightSchmidtFrame D x)ᴴ = D := by
   classical
   ext i j
-  simp only [Matrix.diagonal_mul, Matrix.conjTranspose_apply, rightSchmidtFrame,
-    Matrix.of_apply, star_div, star_star, Complex.star_def, map_ofReal]
+  rw [Matrix.diagonal_mul, Matrix.conjTranspose_apply, rightSchmidtFrame_star]
   by_cases hi : x i = 0
   · simp [hi, zeroRow_of_gram_diagonal D x hD i hi j]
   · have hi' : (x i : ℂ) ≠ 0 := by exact_mod_cast hi
@@ -1068,6 +1078,7 @@ theorem productFrame_gram (X : Matrix m k ℂ) (Y : Matrix n k ℂ) (hX : Xᴴ *
   · subst j
     simp only [Matrix.one_apply_eq, one_mul, Matrix.diagonal_apply_eq, Matrix.mul_apply,
       Matrix.conjTranspose_apply, star_sum, star_mul, star_star]
+    exact Finset.sum_congr rfl (fun _ _ => mul_comm _ _)
   · simp [Matrix.one_apply_ne hij, Matrix.diagonal_apply_ne _ hij]
 
 /-- Version that includes zero columns. -/
