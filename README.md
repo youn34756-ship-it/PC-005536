@@ -18,7 +18,9 @@ See [PROOF.md](PROOF.md) for a complete analytic derivation, explicit matching l
 ## Status and reproduction
 
 - The analytic proof is supplied for review; it has not yet undergone independent expert review.
-- The formal PC milestone, `PC005536.vonNeumann_crossover_sublogarithmic`, has **not** been kernel-checked or accepted by the official comparator. `lean/ScalarCrossover.lean` is an auxiliary arithmetic lemma draft, not a proof of the milestone. No official verdict is claimed.
+- The complete registered theorem `PC005536.vonNeumann_crossover_sublogarithmic` **passes the standalone Lean 4.35.0 build and axiom audit** using the pinned Mathlib revision. [Successful CI run 47567186028](https://github.com/youn34756-ship-it/PC-005536/actions/runs/47567186028). The final theorem depends only on `propext`, `Classical.choice`, and `Quot.sound`.
+- The byte-identical checked file is [submission/Solution.lean](submission/Solution.lean) (Git blob `39fd7ac0fa1519985dc416bfd8138fdf3e4479ad`). The official statement and definitions match the uploaded challenge after removal of comments and whitespace folding, with normalized SHA-256 `7b339fb1bded6ba5b3b66e3161d24662fe08a4a24afcdb9fcb1688c105d434d7`; see `scripts/check_registered_source.py`.
+- The Lean proof establishes the required uniform bound `4 sqrt(log d)`, hence the official `o(log d)` claim. The sharper analytic three-parameter theorem and lower bounds are not part of the registered Lean target and are not claimed to be formalized. The original official comparator in its prescribed Physlib/bubblewrap environment has not yet been run; no A/L4 verdict or official acceptance is claimed.
 - A numerical diagnostic of the lower-bound construction and random small-system derivative identities is supplied in `numerics/check.py` (Python 3, NumPy, SciPy). Run `python numerics/check.py`.
 - The official gated task package is not redistributed here. Obtain it from the official dataset if you have access. See `lean/ROADMAP.md` for the formalization obligations.
 - `log.md` records the limited novelty search and verification status. Absence of search results is not a claim of absolute priority.
