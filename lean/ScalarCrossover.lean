@@ -1099,4 +1099,135 @@ theorem compress_norm_le_of_contraction (E : Matrix m k ℂ) (H : Matrix m m ℂ
 #print axioms compress_norm_le_of_contraction
 end SchmidtFrame
 
+
+section SpectralMoments
+open scoped BigOperators Matrix Matrix.Norms.L2Operator Topology
+open Matrix Filter Asymptotics
+variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+
+noncomputable def spectrumWeights (W : Matrix m m ℂ) (i j : m) : ℝ :=
+  ‖W i j‖ ^ 2
+
+theorem spectrumWeights_row (W : Matrix m m ℂ) (hW : W * Wᴴ = 1) (i : m) :
+    ∑ j, spectrumWeights W i j = 1 := by
+  have h := gram_diag_re W i
+  rw [hW, Matrix.one_apply_eq, Complex.one_re] at h
+  exact h.symm
+
+theorem spectrumWeights_col (W : Matrix m m ℂ) (hW : Wᴴ * W = 1) (j : m) :
+    ∑ i, spectrumWeights W i j = 1 := by
+  have h := gram_diag_re Wᴴ j
+  rw [Matrix.conjTranspose_conjTranspose, hW, Matrix.one_apply_eq, Complex.one_re] at h
+  simpa [spectrumWeights, Matrix.conjTranspose_apply, norm_star] using h.symm
+
+theorem spectrumMoment_diag (W : Matrix m m ℂ) (p : m → ℝ) (i : m) :
+    ((W * Matrix.diagonal (fun j => (p j : ℂ)) * Wᴴ) i i).re =
+      ∑ j, spectrumWeights W i j * p j := by
+  rw [Matrix.mul_apply]
+  change Complex.reCLM (∑ j, (W * Matrix.diagonal (fun j => (p j : ℂ))) i j * star (W i j)) = _
+  rw [map_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [Matrix.mul_diagonal]
+  change (W i j * (p j : ℂ) * star (W i j)).re = ‖W i j‖^2 * p j
+  rw [show W i j * (p j : ℂ) * star (W i j) =
+    W i j * star (W i j) * (p j : ℂ) by ring]
+  have h := Complex.mul_conj' (W i j)
+  change W i j * star (W i j) = (‖W i j‖ : ℂ)^2 at h
+  rw [h, ← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re]
+
+/-- Variance around an initial diagonal entry is controlled by the
+squared row norm of the density-matrix perturbation, with no spectral
+ordering or differentiability of eigenvectors. -/
+theorem spectrumVariance_le (G W : Matrix m m ℂ) (a p : m → ℝ)
+    (hW : Wᴴ * W = 1)
+    (hG : G = W * Matrix.diagonal (fun j => (p j : ℂ)) * Wᴴ)
+    (i : m) :
+    (∑ j, spectrumWeights W i j * (p j - a i)^2) ≤
+      ∑ j, ‖(G - Matrix.diagonal (fun j => (a j : ℂ))) i j‖ ^ 2 := by
+  let D : Matrix m m ℂ := Matrix.diagonal (fun j => (a j : ℂ))
+  let L := G - D
+  have hWN := orthonormalColumns_norm_le_one W hW
+  have hLW : L * W = W * Matrix.diagonal (fun j => (p j : ℂ)) - D * W := by
+    dsimp [L]
+    rw [Matrix.sub_mul, hG, Matrix.mul_assoc _ Wᴴ W, hW, Matrix.mul_one]
+  have hentry (j : m) : (L * W) i j = W i j * ((p j - a i : ℝ) : ℂ) := by
+    rw [hLW, Matrix.sub_apply, Matrix.mul_diagonal]
+    dsimp [D]
+    rw [Matrix.diagonal_mul]
+    push_cast
+    ring
+  have hrow : rowL2 (L * W) i ≤ rowL2 L i := by
+    calc
+      rowL2 (L * W) i ≤ ‖W‖ * rowL2 L i := rowL2_mul_le L W i
+      _ ≤ 1 * rowL2 L i := mul_le_mul_of_nonneg_right hWN (Real.sqrt_nonneg _)
+      _ = _ := one_mul _
+  have hs := (sq_le_sq₀ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)).mpr hrow
+  unfold rowL2 at hs
+  rw [Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _),
+    Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)] at hs
+  simp_rw [hentry, norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs] at hs
+  exact hs
+
+theorem weightedEntropy_at_reference (w p : m → ℝ) (a : ℝ)
+    (hw : ∀ j, 0 ≤ w j) (hn : ∑ j, w j = 1)
+    (hz : ∑ j, w j * (p j - a)^2 = 0) :
+    (∑ j, w j * (p j * Real.log (p j))) = a * Real.log a := by
+  classical
+  have hterm (j : m) : w j * (p j - a)^2 = 0 := by
+    exact le_antisymm ((Finset.single_le_sum
+      (fun k _ => mul_nonneg (hw k) (sq_nonneg _)) (Finset.mem_univ j)).trans_eq hz)
+      (mul_nonneg (hw j) (sq_nonneg _))
+  calc
+    (∑ j, w j * (p j * Real.log (p j))) = ∑ j, w j * (a * Real.log a) := by
+      apply Finset.sum_congr rfl
+      intro j _
+      rcases mul_eq_zero.mp (hterm j) with hj | hj
+      · simp [hj]
+      · have hpa : p j = a := by nlinarith
+        rw [hpa]
+    _ = _ := by rw [← Finset.sum_mul, hn, one_mul]
+
+theorem weightedEntropy_sum_rows (W : Matrix m m ℂ) (hW : Wᴴ * W = 1)
+    (p : m → ℝ) :
+    (∑ i, ∑ j, spectrumWeights W i j * (p j * Real.log (p j))) =
+      ∑ j, p j * Real.log (p j) := by
+  rw [Finset.sum_comm]
+  simp_rw [← Finset.sum_mul, spectrumWeights_col W hW, one_mul]
+
+theorem squareNorm_littleO {f : ℝ → ℂ} (hf : f =O[𝓝 0] (fun t : ℝ => t)) :
+    (fun t => ‖f t‖ ^ 2) =o[𝓝 0] (fun t : ℝ => t) := by
+  have h := hf.norm_left.mul hf.norm_left
+  have h' : (fun t => ‖f t‖ ^ 2) =O[𝓝 0] (fun t : ℝ => t^2) := by
+    simpa only [pow_two] using h
+  exact h'.trans_isLittleO (isLittleO_pow_id (by decide : 1 < 2))
+
+theorem rowSq_littleO (A : ℝ → Matrix m n ℂ)
+    (hA : ∀ i j, (fun t => A t i j) =O[𝓝 0] (fun t : ℝ => t)) (i : m) :
+    (fun t => ∑ j, ‖A t i j‖ ^ 2) =o[𝓝 0] (fun t : ℝ => t) := by
+  exact IsLittleO.fun_sum fun j _ => squareNorm_littleO (hA i j)
+
+theorem rowRoot_bigO (A : ℝ → Matrix m n ℂ)
+    (hA : ∀ i j, (fun t => A t i j) =O[𝓝 0] (fun t : ℝ => t)) (i : m) :
+    (fun t => rowL2 (A t) i) =O[𝓝 0] (fun t : ℝ => t) := by
+  classical
+  have hsum : (fun t => ∑ j, ‖A t i j‖) =O[𝓝 0] (fun t : ℝ => t) :=
+    IsBigO.fun_sum fun j _ => (hA i j).norm_left
+  refine hsum.of_norm_le ?_
+  intro t
+  rw [Real.norm_of_nonneg (Real.sqrt_nonneg _),
+    Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ => norm_nonneg _)]
+  unfold rowL2
+  apply (Real.sqrt_le_iff).2
+  constructor
+  · exact Finset.sum_nonneg fun _ _ => norm_nonneg _
+  · exact Finset.sum_sq_le_sq_sum_of_nonneg (fun _ _ => norm_nonneg _)
+
+#print axioms spectrumMoment_diag
+#print axioms spectrumVariance_le
+#print axioms weightedEntropy_at_reference
+#print axioms rowSq_littleO
+#print axioms rowRoot_bigO
+end SpectralMoments
+
 end PC005536Research
