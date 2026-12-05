@@ -449,7 +449,7 @@ theorem blockLift_norm_le (V : Matrix p p ℂ) (e : m ≃ p × q) :
       calc
         (∑ i : p, ∑ j : q, ‖x (e.symm (i,j))‖ ^ 2) =
             ∑ ij : p × q, ‖x (e.symm ij)‖ ^ 2 := by rw [Fintype.sum_prod_type]
-        _ = ∑ i : m, ‖x i‖ ^ 2 := Equiv.sum_comp e.symm _
+        _ = ∑ i : m, ‖x i‖ ^ 2 := Equiv.sum_comp e.symm (fun i : m => ‖x i‖ ^ 2)
 
 #print axioms orthonormalColumns_norm_le_one
 #print axioms compress_norm_le_one
@@ -479,7 +479,7 @@ theorem gram_diag_re (A : Matrix m n ℂ) (i : m) :
   intro j _
   change (A i j * (starRingEnd ℂ) (A i j)).re = _
   have h := congrArg Complex.re (Complex.mul_conj' (A i j))
-  simpa only [Complex.ofReal_pow, Complex.ofReal_re] using h
+  simpa only [← Complex.ofReal_pow, Complex.ofReal_re] using h
 
 theorem gram_eigenvalues_sum (A : Matrix m n ℂ) :
     (∑ i, (Matrix.isHermitian_mul_conjTranspose_self A).eigenvalues i) =
