@@ -444,8 +444,12 @@ theorem blockLift_norm_le (V : Matrix p p ℂ) (e : m ≃ p × q) :
     _ ≤ ∑ j : q, ‖V‖ ^ 2 * ∑ i : p, ‖x (e.symm (i,j))‖ ^ 2 :=
       Finset.sum_le_sum fun j _ => hs j
     _ = ‖V‖ ^ 2 * ∑ i : m, ‖x i‖ ^ 2 := by
-      rw [← Finset.mul_sum, Finset.sum_comm, ← Fintype.sum_prod_type,
-        Equiv.sum_comp]
+      rw [← Finset.mul_sum, Finset.sum_comm]
+      congr 1
+      calc
+        (∑ i : p, ∑ j : q, ‖x (e.symm (i,j))‖ ^ 2) =
+            ∑ ij : p × q, ‖x (e.symm ij)‖ ^ 2 := by rw [Fintype.sum_prod_type]
+        _ = ∑ i : m, ‖x i‖ ^ 2 := Equiv.sum_comp e.symm _
 
 #print axioms orthonormalColumns_norm_le_one
 #print axioms compress_norm_le_one
@@ -474,8 +478,8 @@ theorem gram_diag_re (A : Matrix m n ℂ) (i : m) :
   apply Finset.sum_congr rfl
   intro j _
   change (A i j * (starRingEnd ℂ) (A i j)).re = _
-  rw [Complex.mul_conj']
-  simp
+  have h := congrArg Complex.re (Complex.mul_conj' (A i j))
+  simpa only [Complex.ofReal_pow, Complex.ofReal_re] using h
 
 theorem gram_eigenvalues_sum (A : Matrix m n ℂ) :
     (∑ i, (Matrix.isHermitian_mul_conjTranspose_self A).eigenvalues i) =
@@ -501,7 +505,7 @@ theorem leftSchmidtRows (A : Matrix m n ℂ) :
   · exact Unitary.coe_star_mul_self U
   · exact Unitary.coe_mul_star_self U
   · have hd := h.conjStarAlgAut_star_eigenvectorUnitary
-    rw [Matrix.conjStarAlgAut_star_apply] at hd
+    rw [Unitary.conjStarAlgAut_star_apply] at hd
     change (U : Matrix m m ℂ)ᴴ * (A * Aᴴ) * (U : Matrix m m ℂ) =
       Matrix.diagonal (fun i => (h.eigenvalues i : ℂ)) at hd
     rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
@@ -519,7 +523,7 @@ theorem colL2_le_opNorm (A : Matrix m n ℂ) (j : n) : colL2 A j ≤ ‖A‖ := 
     (EuclideanSpace.equiv n ℂ).symm (Pi.single j 1)
   have hv : ‖v‖ = 1 := by
     rw [EuclideanSpace.norm_eq]
-    change Real.sqrt (∑ i, ‖Pi.single j (1 : ℂ) i‖ ^ 2) = 1
+    change Real.sqrt (∑ i, ‖(Pi.single j (1 : ℂ) : n → ℂ) i‖ ^ 2) = 1
     simp [Pi.single_apply, apply_ite]
   have h := Matrix.l2_opNorm_mulVec A v
   rw [hv, mul_one, EuclideanSpace.norm_eq] at h
@@ -592,7 +596,7 @@ theorem diagonalCompression_le_schmidtSum (A : Matrix m n ℂ)
   have hEF : E * F = Xᴴ * A * Y := by
     dsimp [E, F, D]
     simp only [Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc U Uᴴ A, hU', Matrix.one_mul]
+    rw [← Matrix.mul_assoc U Uᴴ (A * Y), hU', Matrix.one_mul]
   calc
     (∑ i, ‖(Xᴴ * A * Y) i i‖) =
         ∑ i, ‖(E * F) i i‖ := by rw [hEF]
