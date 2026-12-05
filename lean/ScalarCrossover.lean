@@ -821,7 +821,7 @@ end EntropyScalarRemainder
 
 
 section WeightedEntropy
-open scoped BigOperators
+open scoped BigOperators Topology
 open Filter Asymptotics
 variable {ι : Type*} [Fintype ι]
 
@@ -836,18 +836,21 @@ theorem weightedPositiveRemainder (w p : ι → ℝ) (a : ℝ) (ha : 0 < a)
     p i * Real.log (p i) - a * Real.log a - (Real.log a + 1) * (p i - a)
   have heq : (∑ i, w i * (p i * Real.log (p i))) - a * Real.log a -
       (Real.log a + 1) * ((∑ i, w i * p i) - a) = ∑ i, w i * R i := by
-    unfold R
-    simp_rw [mul_sub, Finset.sum_sub_distrib,
-      show ∀ i, w i * ((Real.log a + 1) * (p i - a)) =
-        (Real.log a + 1) * (w i * (p i - a)) by intro i; ring,
-      mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum, hn, one_mul]
+    have hterm (i : ι) : w i * R i =
+        w i * (p i * Real.log (p i)) - w i * (a * Real.log a) -
+          (Real.log a + 1) * (w i * p i - w i * a) := by
+      dsimp [R]
+      ring
+    have hconst (b : ℝ) : (∑ i, w i * b) = b := by rw [← Finset.sum_mul, hn, one_mul]
+    simp_rw [hterm, Finset.sum_sub_distrib]
+    rw [← Finset.mul_sum, Finset.sum_sub_distrib, hconst (a * Real.log a), hconst a]
   rw [heq, abs_of_nonneg (Finset.sum_nonneg fun i _ =>
     mul_nonneg (hw i) (positiveEntropy_remainder a (p i) ha (hp i)).1)]
   calc
     (∑ i, w i * R i) ≤ ∑ i, w i * ((p i - a)^2 / a) :=
       Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left
         (positiveEntropy_remainder a (p i) ha (hp i)).2 (hw i)
-    _ = _ := by simp_rw [mul_div_assoc, Finset.sum_div]
+    _ = _ := by simp_rw [← mul_div_assoc, ← Finset.sum_div]
 
 theorem weightedSqrt_le (w p : ι → ℝ) (hw : ∀ i, 0 ≤ w i)
     (hp : ∀ i, 0 ≤ p i) (hn : ∑ i, w i = 1) :
@@ -880,8 +883,8 @@ theorem weightedZeroRemainder (w p : ι → ℝ) (ε : ℝ) (hε : 0 < ε)
     _ = ε * (∑ i, w i * Real.sqrt (p i)) + (4 / ε) * (∑ i, w i * p i) := by
       simp_rw [mul_add, Finset.sum_add_distrib]
       congr 1 <;> rw [Finset.mul_sum] <;> apply Finset.sum_congr rfl <;> intros <;> ring
-    _ ≤ _ := add_le_add_right
-      (mul_le_mul_of_nonneg_left (weightedSqrt_le w p hw hp hn) hε.le) _
+    _ ≤ _ := add_le_add
+      (mul_le_mul_of_nonneg_left (weightedSqrt_le w p hw hp hn) hε.le) le_rfl
 
 /-- The positive-row remainder is little-o whenever the variance is little-o. -/
 theorem weightedPositive_hasDerivAt (w p : ℝ → ι → ℝ) (a b : ℝ)
