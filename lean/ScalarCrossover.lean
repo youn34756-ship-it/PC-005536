@@ -965,4 +965,135 @@ theorem weightedZero_hasDerivAt (w p : ℝ → ι → ℝ)
 #print axioms weightedZero_hasDerivAt
 end WeightedEntropy
 
+
+section SchmidtFrame
+open scoped BigOperators Matrix Matrix.Norms.L2Operator
+open Matrix
+variable {m n k : Type*}
+variable [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+variable [Fintype k] [DecidableEq k]
+
+/-- A matrix with a diagonal Gram matrix bounded by one is a contraction. -/
+theorem contraction_of_gram_diagonal (Y : Matrix n m ℂ) (q : m → ℂ)
+    (h : Yᴴ * Y = Matrix.diagonal q) (hq : ∀ i, ‖q i‖ ≤ 1) : ‖Y‖ ≤ 1 := by
+  have hh := Matrix.l2_opNorm_conjTranspose_mul_self Y
+  rw [h, Matrix.l2_opNorm_diagonal] at hh
+  have hq' : ‖q‖ ≤ 1 := (pi_norm_le_iff_of_nonneg zero_le_one).mpr hq
+  nlinarith [norm_nonneg Y]
+
+/-- Zero rows are kept explicitly; their right Schmidt columns are zero.
+This avoids any choice of an orthonormal completion in a smaller space. -/
+noncomputable def rightSchmidtFrame (D : Matrix m n ℂ) (x : m → ℝ) : Matrix n m ℂ :=
+  Matrix.of fun j i => star (D i j) / (x i : ℂ)
+
+theorem zeroRow_of_gram_diagonal (D : Matrix m n ℂ) (x : m → ℝ)
+    (hD : D * Dᴴ = Matrix.diagonal (fun i => (((x i)^2 : ℝ) : ℂ)))
+    (i : m) (hi : x i = 0) : ∀ j, D i j = 0 := by
+  intro j
+  have h := gram_diag_re D i
+  -- The diagonal is complex-valued; the squares are embedded in C.
+  rw [hD, Matrix.diagonal_apply_eq, Complex.ofReal_re, hi] at h
+  simp only [zero_pow (by decide : 2 ≠ 0)] at h
+  have hz : ‖D i j‖ ^ 2 ≤ 0 := by
+    calc
+      ‖D i j‖ ^ 2 ≤ ∑ l, ‖D i l‖ ^ 2 :=
+        Finset.single_le_sum (fun l _ => sq_nonneg _) (Finset.mem_univ j)
+      _ = 0 := h.symm
+  exact norm_eq_zero.mp (by nlinarith [norm_nonneg (D i j)])
+
+theorem rightSchmidtFrame_gram (D : Matrix m n ℂ) (x : m → ℝ)
+    (hD : D * Dᴴ = Matrix.diagonal (fun i => (((x i)^2 : ℝ) : ℂ))) :
+    (rightSchmidtFrame D x)ᴴ * rightSchmidtFrame D x =
+      Matrix.diagonal (fun i => if x i = 0 then 0 else 1) := by
+  classical
+  ext i j
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, rightSchmidtFrame,
+    Matrix.of_apply, star_div, star_star, Complex.star_def, map_ofReal]
+  have hf (l : n) : D i l / (x i : ℂ) * (star (D j l) / (x j : ℂ)) =
+      (D i l * star (D j l)) / ((x i : ℂ) * (x j : ℂ)) := by ring
+  simp_rw [hf, ← Finset.sum_div]
+  change (D * Dᴴ) i j / ((x i : ℂ) * (x j : ℂ)) = _
+  rw [hD]
+  by_cases hij : i = j
+  · subst j
+    simp only [Matrix.diagonal_apply_eq, Complex.ofReal_pow]
+    by_cases hi : x i = 0
+    · simp [hi]
+    · have hi' : (x i : ℂ) ≠ 0 := by exact_mod_cast hi
+      simp [hi, pow_two, hi']
+  · simp [Matrix.diagonal_apply_ne _ hij]
+
+theorem rightSchmidtFrame_norm_le (D : Matrix m n ℂ) (x : m → ℝ)
+    (hD : D * Dᴴ = Matrix.diagonal (fun i => (((x i)^2 : ℝ) : ℂ))) :
+    ‖rightSchmidtFrame D x‖ ≤ 1 := by
+  classical
+  apply contraction_of_gram_diagonal _ _ (rightSchmidtFrame_gram D x hD)
+  intro i
+  split_ifs <;> norm_num
+
+theorem schmidtFrame_reconstruct (D : Matrix m n ℂ) (x : m → ℝ)
+    (hD : D * Dᴴ = Matrix.diagonal (fun i => (((x i)^2 : ℝ) : ℂ))) :
+    Matrix.diagonal (fun i => (x i : ℂ)) * (rightSchmidtFrame D x)ᴴ = D := by
+  classical
+  ext i j
+  simp only [Matrix.diagonal_mul, Matrix.conjTranspose_apply, rightSchmidtFrame,
+    Matrix.of_apply, star_div, star_star, Complex.star_def, map_ofReal]
+  by_cases hi : x i = 0
+  · simp [hi, zeroRow_of_gram_diagonal D x hD i hi j]
+  · have hi' : (x i : ℂ) ≠ 0 := by exact_mod_cast hi
+    field_simp [hi']
+
+/-- Tensor products of corresponding columns (with right conjugation). -/
+noncomputable def productFrame (X : Matrix m k ℂ) (Y : Matrix n k ℂ) :
+    Matrix (m × n) k ℂ :=
+  Matrix.of fun ij l => X ij.1 l * star (Y ij.2 l)
+
+theorem productFrame_gram (X : Matrix m k ℂ) (Y : Matrix n k ℂ) (hX : Xᴴ * X = 1) :
+    (productFrame X Y)ᴴ * productFrame X Y =
+      Matrix.diagonal (fun i => star ((Yᴴ * Y) i i)) := by
+  classical
+  ext i j
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, productFrame, Matrix.of_apply,
+    star_mul, star_star, Fintype.sum_prod_type]
+  have hf (a : m) (b : n) :
+      (Y b i * star (X a i)) * (X a j * star (Y b j)) =
+      (star (X a i) * X a j) * (Y b i * star (Y b j)) := by ring
+  simp_rw [hf, ← Finset.mul_sum, ← Finset.sum_mul]
+  change (Xᴴ * X) i j * (∑ b, Y b i * star (Y b j)) = _
+  rw [hX]
+  by_cases hij : i = j
+  · subst j
+    simp only [Matrix.one_apply_eq, one_mul, Matrix.diagonal_apply_eq, Matrix.mul_apply,
+      Matrix.conjTranspose_apply, star_sum, star_mul, star_star]
+  · simp [Matrix.one_apply_ne hij, Matrix.diagonal_apply_ne _ hij]
+
+/-- Version that includes zero columns. -/
+theorem productFrame_norm_le_of_diag (X : Matrix m k ℂ) (Y : Matrix n k ℂ)
+    (hX : Xᴴ * X = 1) (q : k → ℂ) (hY : Yᴴ * Y = Matrix.diagonal q)
+    (hq : ∀ i, ‖q i‖ ≤ 1) : ‖productFrame X Y‖ ≤ 1 := by
+  classical
+  apply contraction_of_gram_diagonal _ _ (productFrame_gram X Y hX)
+  intro i
+  rw [hY, Matrix.diagonal_apply_eq, norm_star]
+  exact hq i
+
+theorem compress_norm_le_of_contraction (E : Matrix m k ℂ) (H : Matrix m m ℂ)
+    (hE : ‖E‖ ≤ 1) (hH : ‖H‖ ≤ 1) : ‖Eᴴ * H * E‖ ≤ 1 := by
+  calc
+    ‖Eᴴ * H * E‖ ≤ ‖Eᴴ * H‖ * ‖E‖ := Matrix.l2_opNorm_mul _ _
+    _ ≤ (‖Eᴴ‖ * ‖H‖) * ‖E‖ :=
+      mul_le_mul_of_nonneg_right (Matrix.l2_opNorm_mul _ _) (norm_nonneg _)
+    _ ≤ 1 := by
+      rw [Matrix.l2_opNorm_conjTranspose]
+      calc
+        ‖E‖ * ‖H‖ * ‖E‖ ≤ (1 : ℝ) * 1 * 1 := by gcongr
+        _ = 1 := by norm_num
+
+#print axioms rightSchmidtFrame_gram
+#print axioms schmidtFrame_reconstruct
+#print axioms productFrame_gram
+#print axioms productFrame_norm_le_of_diag
+#print axioms compress_norm_le_of_contraction
+end SchmidtFrame
+
 end PC005536Research
