@@ -1800,3 +1800,90 @@ theorem jointEntropyRateBound (H : Matrix (m × n) (m × n) ℂ) (A : Matrix m n
 end JointEntropyTheorem
 
 end PC005536Research
+
+
+open scoped BigOperators Matrix Matrix.Norms.L2Operator
+noncomputable section
+namespace PC005536
+
+abbrev Support (a b : ℕ) := Fin a × Fin b
+abbrev Side (a r : ℕ) := Fin a × Fin r
+
+def extendByIdentity {a b : ℕ} (V : Matrix (Support a b) (Support a b) ℂ) (r s : ℕ) :
+    Matrix (Side a r × Side b s) (Side a r × Side b s) ℂ :=
+  fun i j =>
+    if i.1.2 = j.1.2 ∧ i.2.2 = j.2.2 then
+      V (i.1.1, i.2.1) (j.1.1, j.2.1)
+    else 0
+
+def actOnState {m n : Type*} [Fintype m] [Fintype n]
+    (V : Matrix (m × n) (m × n) ℂ) (ψ : Matrix m n ℂ) : Matrix m n ℂ :=
+  fun i j => (V *ᵥ (fun k => ψ k.1 k.2)) (i, j)
+
+def reducedEigenvalues {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+    (ψ : Matrix m n ℂ) : m → ℝ :=
+  (Matrix.isHermitian_mul_conjTranspose_self ψ).eigenvalues
+
+def schmidtSum {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+    (ψ : Matrix m n ℂ) : ℝ :=
+  ∑ i, Real.sqrt (reducedEigenvalues ψ i)
+
+def SpectralStrengthLE {a b : ℕ} (V : Matrix (Support a b) (Support a b) ℂ) (g : ℝ) : Prop :=
+  ∀ (r s : ℕ) (x : Side a r → ℂ) (y : Side b s → ℂ),
+    (∑ i, ‖x i‖ ^ 2) = 1 → (∑ j, ‖y j‖ ^ 2) = 1 →
+    schmidtSum (actOnState (extendByIdentity V r s) (fun i j => x i * y j)) ≤ g
+
+def vonNeumannEntropy {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+    (ψ : Matrix m n ℂ) : ℝ :=
+  -(∑ i, reducedEigenvalues ψ i * Real.log (reducedEigenvalues ψ i))
+
+def entropyAlongEvolution {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+    (V : Matrix (m × n) (m × n) ℂ) (ψ : Matrix m n ℂ) (t : ℝ) : ℝ :=
+  vonNeumannEntropy (actOnState (NormedSpace.exp ((-Complex.I * (t : ℂ)) • V)) ψ)
+
+set_option maxHeartbeats 1000000 in
+theorem vonNeumann_crossover_sublogarithmic :
+    ∀ ε : ℝ, 0 < ε →
+    ∃ D : ℕ, 2 ≤ D ∧ ∀ d : ℕ, D ≤ d →
+      ∀ (a b r s : ℕ), min a b ≤ d →
+      ∀ V : Matrix (Support a b) (Support a b) ℂ, V.IsHermitian →
+        ‖V‖ ≤ 1 → SpectralStrengthLE V (Real.log (d : ℝ)) →
+      ∀ ψ : Matrix (Side a r) (Side b s) ℂ, (∑ i, ∑ j, ‖ψ i j‖ ^ 2) = 1 →
+        ∃ rate : ℝ,
+          HasDerivWithinAt (entropyAlongEvolution (extendByIdentity V r s) ψ) rate (Set.Ici 0) 0 ∧
+          |rate| ≤ ε * Real.log (d : ℝ) := by
+  intro ε hε
+  obtain ⟨D, hD, hbound⟩ := PC005536Research.sqrtCrossover 4 ε (by norm_num) hε
+  refine ⟨D, hD, ?_⟩
+  intro d hd a b r s _ V hV hop hSpec ψ hψ
+  let H := extendByIdentity V r s
+  let e : (Side a r × Side b s) ≃ (Support a b × (Fin r × Fin s)) :=
+    { toFun := fun q => ((q.1.1,q.2.1),(q.1.2,q.2.2))
+      invFun := fun q => ((q.1.1,q.2.1),(q.1.2,q.2.2))
+      left_inv := by intro q; rfl
+      right_inv := by intro q; rfl }
+  have he : H = PC005536Research.blockLift V e := by
+    ext i j
+    simp [H, extendByIdentity, PC005536Research.blockLift, e, Prod.mk.injEq]
+  have hHn : ‖H‖ ≤ 1 := by
+    rw [he, PC005536Research.blockLift_norm_le]
+    exact hop
+  have hHH : H.IsHermitian := by
+    apply Matrix.IsHermitian.ext
+    intro i j
+    by_cases h : i.1.2 = j.1.2 ∧ i.2.2 = j.2.2
+    · have h' : j.1.2 = i.1.2 ∧ j.2.2 = i.2.2 := ⟨h.1.symm, h.2.symm⟩
+      simp only [H, extendByIdentity, if_pos h, if_pos h']
+      exact hV.apply _ _
+    · have h' : ¬ (j.1.2 = i.1.2 ∧ j.2.2 = i.2.2) := fun k => h ⟨k.1.symm,k.2.symm⟩
+      simp [H, extendByIdentity, h, h']
+  obtain ⟨rate, hr, hrate⟩ :=
+    PC005536Research.jointEntropyRateBound H ψ (Real.log (d : ℝ))
+      (hbound d hd).1 hHH hHn (by
+        intro u v hu hv
+        exact hSpec r s u v hu hv) hψ
+  refine ⟨rate, ?_, hrate.trans (hbound d hd).2⟩
+  exact hr.hasDerivWithinAt
+
+#print axioms vonNeumann_crossover_sublogarithmic
+end PC005536
