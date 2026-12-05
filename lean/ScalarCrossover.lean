@@ -1649,8 +1649,8 @@ theorem gramRate_compressed (X : Matrix m m ℂ) (Y : Matrix n m ℂ)
   have hdiag : (C * Bᴴ) i i =
       (-Complex.I) * (M *ᵥ (fun j => (x j : ℂ))) i * (x i : ℂ) := by
     rw [hB, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      ← Matrix.mul_assoc, hCy, Matrix.conjTranspose_diagonal, Matrix.mul_diagonal]
-    simp only [Matrix.smul_apply, smul_eq_mul,
+      ← Matrix.mul_assoc, hCy, Matrix.diagonal_conjTranspose, Matrix.mul_diagonal]
+    simp only [Matrix.smul_apply, smul_eq_mul, Pi.star_apply,
       Complex.star_def, Complex.conj_ofReal]
     rw [← compressed_action X Y H x A hA i]
   change (gramRate B C i i).re = _
@@ -1792,12 +1792,9 @@ theorem jointEntropyRateBound (H : Matrix (m × n) (m × n) ℂ) (A : Matrix m n
     exact gramRate_compressed X Y H x A hArec hX i
   have hrate : -(∑ i, Real.log (a i) * (gramRate (B 0) C i i).re) = rate := by
     unfold rate
-    simp_rw [hlog, hR, Finset.mul_sum]
-    rw [Finset.mul_sum]
-    rw [← Finset.sum_neg_distrib]
+    simp_rw [hlog, hR, Finset.mul_sum, ← Finset.sum_neg_distrib]
     apply Finset.sum_congr rfl
     intro i _
-    rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
     apply Finset.sum_congr rfl
     intro j _
     ring
