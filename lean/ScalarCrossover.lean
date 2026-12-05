@@ -714,11 +714,11 @@ theorem positiveEntropy_remainder (x y : ℝ) (hx : 0 < x) (hy : 0 ≤ y) :
   · simp only [zero_mul, zero_sub]
     constructor
     · nlinarith
-    · rw [show (-x)^2 / x = x by field_simp [hx.ne']; ring]
+    · rw [show (-x)^2 / x = x by field_simp [hx.ne'] <;> ring]
       nlinarith
   · let u := y / x
     have hu : 0 < u := div_pos hy hx
-    have hyu : y = x * u := by dsimp [u]; field_simp [hx.ne']; ring
+    have hyu : y = x * u := by dsimp [u]; field_simp [hx.ne'] <;> ring
     have hl : Real.log y = Real.log x + Real.log u := by
       conv_lhs => rw [hyu]
       exact Real.log_mul hx.ne' hu.ne'
@@ -735,7 +735,7 @@ theorem positiveEntropy_remainder (x y : ℝ) (hx : 0 < x) (hy : 0 ≤ y) :
       calc
         x * (u * Real.log u - u + 1) ≤ x * (u - 1)^2 :=
           mul_le_mul_of_nonneg_left hq hx.le
-        _ = (y - x)^2 / x := by rw [hyu]; field_simp [hx.ne']; ring
+        _ = (y - x)^2 / x := by rw [hyu]; field_simp [hx.ne'] <;> ring
 
 /-- At zero, the scalar entropy is little-o of the square root.
 A power bound with no logarithm or real power remains useful for spectral sums. -/
@@ -759,7 +759,7 @@ theorem smallEntropy_root_bound (y : ℝ) (hy : 0 ≤ y) (hy1 : y ≤ 1) :
     calc
       b * (- Real.log b) ≤ b * (b⁻¹ - 1) :=
         mul_le_mul_of_nonneg_left hlog hb0.le
-      _ = 1 - b := by field_simp [hb0.ne']; ring
+      _ = 1 - b := by field_simp [hb0.ne'] <;> ring
       _ ≤ 1 := by linarith
   rw [abs_of_nonpos (mul_nonpos_of_nonneg_of_nonpos hy.le (Real.log_nonpos hy.le hy1)), hl]
   change -(y * (4 * Real.log b)) ≤ 4 * a * b
@@ -783,7 +783,9 @@ theorem zeroEntropy_remainder (ε y : ℝ) (hε : 0 < ε) (hy : 0 ≤ y) (hy1 : 
     have hh : 4*b*ε ≤ ε*ε + 4*a := by nlinarith [hb2]
     have hm : (ε + (4 / ε) * a) * ε = ε*ε + 4*a := by
       field_simp [hε.ne']
-    exact (mul_le_mul_right hε).mp (by rw [hm]; exact hh)
+    apply (mul_le_mul_right₀ hε).mp
+    rw [hm]
+    exact hh
   calc
     |y * Real.log y| ≤ 4 * a * b := smallEntropy_root_bound y hy hy1
     _ = a * (4 * b) := by ring
