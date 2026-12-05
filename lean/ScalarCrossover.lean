@@ -160,12 +160,12 @@ noncomputable def stripKernel (x : ι → ℝ) (M : ι → ι → ℂ) (z : ℂ)
   ∑ i, ∑ j, kernelTerm x M i j z
 
 theorem kernelTerm_norm (x : ι → ℝ) (M : ι → ι → ℂ)
-    (hx : ∀ i, 0 < x i) (i j : ι) (z : ℂ) :
+    (hx : ∀ i, 0 ≤ x i) (i j : ι) (z : ℂ) :
     ‖kernelTerm x M i j z‖ =
       x i * x j * ‖M i j‖ *
         Real.exp ((Real.log (x i) - Real.log (x j)) * z.re) := by
   simp [kernelTerm, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_pos (hx i), abs_of_pos (hx j), Complex.norm_exp, Complex.mul_re]
+    abs_of_nonneg (hx i), abs_of_nonneg (hx j), Complex.norm_exp, Complex.mul_re]
 
 theorem stripKernel_hasDerivAt (x : ι → ℝ) (M : ι → ι → ℂ) (z : ℂ) :
     HasDerivAt (stripKernel x M)
@@ -187,7 +187,7 @@ theorem stripKernel_hasDerivAt (x : ι → ℝ) (M : ι → ι → ℂ) (z : ℂ
     (ha.cexp.const_mul ((x i : ℂ) * (x j : ℂ) * M i j))
 
 theorem stripKernel_bounded (x : ι → ℝ) (M : ι → ι → ℂ)
-    (hx : ∀ i, 0 < x i) :
+    (hx : ∀ i, 0 ≤ x i) :
     ∃ B : ℝ, ∀ z : ℂ, |z.re| ≤ 1 → ‖stripKernel x M z‖ ≤ B := by
   classical
   refine ⟨∑ i, ∑ j, x i * x j * ‖M i j‖ *
@@ -204,7 +204,7 @@ theorem stripKernel_bounded (x : ι → ℝ) (M : ι → ι → ℂ)
       intro j _
       rw [kernelTerm_norm x M hx]
       apply mul_le_mul_of_nonneg_left _
-        (mul_nonneg (mul_nonneg (hx i).le (hx j).le) (norm_nonneg _))
+        (mul_nonneg (mul_nonneg (hx i) (hx j)) (norm_nonneg _))
       apply Real.exp_le_exp.mpr
       calc
         (Real.log (x i) - Real.log (x j)) * z.re ≤
@@ -214,44 +214,63 @@ theorem stripKernel_bounded (x : ι → ℝ) (M : ι → ι → ℂ)
           mul_le_of_le_one_right (abs_nonneg _) hz
 
 theorem stripKernel_right (x : ι → ℝ) (M : ι → ι → ℂ) (g : ℝ)
-    (hx : ∀ i, 0 < x i) (hn : ∑ i, (x i)^2 = 1)
+    (hx : ∀ i, 0 ≤ x i) (hn : ∑ i, (x i)^2 = 1)
     (hrow : ∀ i, ∑ j, ‖M i j‖ ≤ g) (z : ℂ) (hz : z.re = 1) :
     ‖stripKernel x M z‖ ≤ g := by
   classical
-  have hterm (i j : ι) : ‖kernelTerm x M i j z‖ = (x i)^2 * ‖M i j‖ := by
+  have hterm (i j : ι) : ‖kernelTerm x M i j z‖ ≤ (x i)^2 * ‖M i j‖ := by
+    by_cases hi : x i = 0
+    · simp [kernelTerm, hi]
+    by_cases hj : x j = 0
+    · simp [kernelTerm, hj]
+      <;> positivity
+    have hi' : 0 < x i := lt_of_le_of_ne (hx i) (Ne.symm hi)
+    have hj' : 0 < x j := lt_of_le_of_ne (hx j) (Ne.symm hj)
+    apply le_of_eq
     rw [kernelTerm_norm x M hx, hz, mul_one, Real.exp_sub,
-      Real.exp_log (hx i), Real.exp_log (hx j)]
-    field_simp [ne_of_gt (hx j)]
+      Real.exp_log hi', Real.exp_log hj']
+    field_simp [hj]
     <;> ring
   calc
     ‖stripKernel x M z‖ ≤ ∑ i, ∑ j, ‖kernelTerm x M i j z‖ := by
       unfold stripKernel
       exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => norm_sum_le _ _)
-    _ = ∑ i, (x i)^2 * (∑ j, ‖M i j‖) := by
-      simp_rw [hterm, Finset.mul_sum]
+    _ ≤ ∑ i, (x i)^2 * (∑ j, ‖M i j‖) := by
+      simp_rw [Finset.mul_sum]
+      exact Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hterm i j
     _ ≤ ∑ i, (x i)^2 * g := by
       exact Finset.sum_le_sum fun i _ =>
         mul_le_mul_of_nonneg_left (hrow i) (sq_nonneg _)
     _ = g := by rw [← Finset.sum_mul, hn, one_mul]
 
 theorem stripKernel_left (x : ι → ℝ) (M : ι → ι → ℂ) (g : ℝ)
-    (hx : ∀ i, 0 < x i) (hn : ∑ i, (x i)^2 = 1)
+    (hx : ∀ i, 0 ≤ x i) (hn : ∑ i, (x i)^2 = 1)
     (hcol : ∀ j, ∑ i, ‖M i j‖ ≤ g) (z : ℂ) (hz : z.re = -1) :
     ‖stripKernel x M z‖ ≤ g := by
   classical
-  have hterm (i j : ι) : ‖kernelTerm x M i j z‖ = (x j)^2 * ‖M i j‖ := by
+  have hterm (i j : ι) : ‖kernelTerm x M i j z‖ ≤ (x j)^2 * ‖M i j‖ := by
+    by_cases hi : x i = 0
+    · simp [kernelTerm, hi]
+      <;> positivity
+    by_cases hj : x j = 0
+    · simp [kernelTerm, hj]
+    have hi' : 0 < x i := lt_of_le_of_ne (hx i) (Ne.symm hi)
+    have hj' : 0 < x j := lt_of_le_of_ne (hx j) (Ne.symm hj)
+    apply le_of_eq
     rw [kernelTerm_norm x M hx, hz]
     rw [show (Real.log (x i) - Real.log (x j)) * (-1) =
       Real.log (x j) - Real.log (x i) by ring,
-      Real.exp_sub, Real.exp_log (hx i), Real.exp_log (hx j)]
-    field_simp [ne_of_gt (hx i)]
+      Real.exp_sub, Real.exp_log hi', Real.exp_log hj']
+    field_simp [hi]
     <;> ring
   calc
     ‖stripKernel x M z‖ ≤ ∑ i, ∑ j, ‖kernelTerm x M i j z‖ := by
       unfold stripKernel
       exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => norm_sum_le _ _)
+    _ ≤ ∑ i, ∑ j, (x j)^2 * ‖M i j‖ :=
+      Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hterm i j
     _ = ∑ j, (x j)^2 * (∑ i, ‖M i j‖) := by
-      simp_rw [hterm, Finset.mul_sum]
+      simp_rw [Finset.mul_sum]
       exact Finset.sum_comm
     _ ≤ ∑ j, (x j)^2 * g := by
       exact Finset.sum_le_sum fun j _ =>
@@ -259,14 +278,14 @@ theorem stripKernel_left (x : ι → ℝ) (M : ι → ι → ℂ) (g : ℝ)
     _ = g := by rw [← Finset.sum_mul, hn, one_mul]
 
 theorem stripKernel_middle (x : ι → ℝ) (M : ι → ι → ℂ)
-    (hx : ∀ i, 0 < x i) (hn : ∑ i, (x i)^2 = 1)
+    (hx : ∀ i, 0 ≤ x i) (hn : ∑ i, (x i)^2 = 1)
     (hquad : ∀ u : ι → ℂ, (∑ i, ‖u i‖ ^ 2) = 1 →
       ‖∑ i, ∑ j, (starRingEnd ℂ) (u i) * M i j * u j‖ ≤ 1)
     (z : ℂ) (hz : z.re = 0) : ‖stripKernel x M z‖ ≤ 1 := by
   classical
   let u : ι → ℂ := fun i => (x i : ℂ) * Complex.exp (-(Real.log (x i) : ℂ) * z)
   have hu (i : ι) : ‖u i‖ = x i := by
-    simp [u, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (hx i),
+    simp [u, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hx i),
       Complex.norm_exp, Complex.mul_re, hz]
   have hun : ∑ i, ‖u i‖ ^ 2 = 1 := by simpa only [hu] using hn
   have hcz : (starRingEnd ℂ) z = -z := by
@@ -296,7 +315,7 @@ theorem stripKernel_middle (x : ι → ℝ) (M : ι → ι → ℂ)
 /-- Finite compression estimate, now with explicit matrix sums and boundary proofs.
 The three matrix assumptions are isolated, not assumed for the official theorem. -/
 theorem finiteCompressionDerivative (x : ι → ℝ) (M : ι → ι → ℂ) (g : ℝ)
-    (hg : 1 ≤ g) (hx : ∀ i, 0 < x i) (hn : ∑ i, (x i)^2 = 1)
+    (hg : 1 ≤ g) (hx : ∀ i, 0 ≤ x i) (hn : ∑ i, (x i)^2 = 1)
     (hrow : ∀ i, ∑ j, ‖M i j‖ ≤ g)
     (hcol : ∀ j, ∑ i, ‖M i j‖ ≤ g)
     (hquad : ∀ u : ι → ℂ, (∑ i, ‖u i‖ ^ 2) = 1 →
@@ -662,7 +681,7 @@ theorem logarithmic_sum_im (x : ι → ℝ) (M : Matrix ι ι ℂ)
     _ = 2 * A := by rw [hB]; ring
 
 theorem matrixEntropyRateBound (x : ι → ℝ) (M : Matrix ι ι ℂ) (g : ℝ)
-    (hg : 1 ≤ g) (hx : ∀ i, 0 < x i) (hn : ∑ i, (x i)^2 = 1)
+    (hg : 1 ≤ g) (hx : ∀ i, 0 ≤ x i) (hn : ∑ i, (x i)^2 = 1)
     (hM : M.IsHermitian) (hop : ‖M‖ ≤ 1)
     (hcol : ∀ j, ∑ i, ‖M i j‖ ≤ g) :
     |(-4 : ℝ) * ∑ i, ∑ j, x i * x j * (M i j).im * Real.log (x i)| ≤
@@ -685,7 +704,7 @@ a separate mathematical formalization obligation. -/
 theorem matrixEntropyRateCrossover (ε : ℝ) (hε : 0 < ε) :
     ∃ D : ℕ, 2 ≤ D ∧ ∀ d : ℕ, D ≤ d →
     ∀ x : ι → ℝ, ∀ M : Matrix ι ι ℂ,
-      (∀ i, 0 < x i) → (∑ i, (x i)^2 = 1) →
+      (∀ i, 0 ≤ x i) → (∑ i, (x i)^2 = 1) →
       M.IsHermitian → ‖M‖ ≤ 1 →
       (∀ j, ∑ i, ‖M i j‖ ≤ Real.log (d : ℝ)) →
       |(-4 : ℝ) * ∑ i, ∑ j, x i * x j * (M i j).im * Real.log (x i)| ≤
