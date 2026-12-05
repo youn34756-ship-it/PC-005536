@@ -1389,4 +1389,133 @@ theorem gramEntropy_hasDerivAt (B : ℝ → Matrix m n ℂ) (C : Matrix m n ℂ)
 #print axioms gramEntropy_hasDerivAt
 end GramEntropyDerivative
 
+
+section EvolutionBridge
+open scoped BigOperators Matrix Matrix.Norms.L2Operator Topology
+open Matrix NormedSpace
+variable {m n k : Type*}
+variable [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+variable [Fintype k] [DecidableEq k]
+
+noncomputable def ampAct (H : Matrix (m × n) (m × n) ℂ) (A : Matrix m n ℂ) : Matrix m n ℂ :=
+  Matrix.of fun i j => (H *ᵥ (fun q => A q.1 q.2)) (i,j)
+
+noncomputable def ampEvolve (H : Matrix (m × n) (m × n) ℂ) (A : Matrix m n ℂ)
+    (t : ℝ) : Matrix m n ℂ :=
+  ampAct (NormedSpace.exp ((-Complex.I * (t : ℂ)) • H)) A
+
+theorem ampAct_one (A : Matrix m n ℂ) : ampAct 1 A = A := by
+  ext i j
+  simp [ampAct]
+
+theorem ampAct_smul (c : ℂ) (H : Matrix (m × n) (m × n) ℂ) (A : Matrix m n ℂ) :
+    ampAct (c • H) A = c • ampAct H A := by
+  ext i j
+  simp [ampAct, Matrix.smul_mulVec]
+
+theorem ampEvolve_zero (H : Matrix (m × n) (m × n) ℂ) (A : Matrix m n ℂ) :
+    ampEvolve H A 0 = A := by
+  simp [ampEvolve, ampAct_one]
+
+noncomputable def ampActEntryCLM (A : Matrix m n ℂ) (i : m) (j : n) :
+    Matrix (m × n) (m × n) ℂ →L[ℂ] ℂ :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun H => ampAct H A i j
+      map_add' := by
+        intro H K
+        simp [ampAct, Matrix.add_mulVec]
+      map_smul' := by
+        intro c H
+        simp [ampAct_smul, Matrix.smul_apply] }
+
+theorem ampEvolve_hasDerivAt (H : Matrix (m × n) (m × n) ℂ) (A : Matrix m n ℂ)
+    (i : m) (j : n) :
+    HasDerivAt (fun t => ampEvolve H A t i j)
+      (-Complex.I * ampAct H A i j) 0 := by
+  let K : Matrix (m × n) (m × n) ℂ := (-Complex.I) • H
+  let L := ampActEntryCLM A i j
+  have he : HasDerivAt (fun z : ℂ => NormedSpace.exp (z • K)) K 0 := by
+    simpa using hasDerivAt_exp_smul_const K (0 : ℂ)
+  have hL := L.hasFDerivAt.comp_hasDerivAt 0 he
+  have hR := hL.comp_ofReal (z := 0)
+  have hsc (t : ℝ) : (t : ℂ) • K = (-Complex.I * (t : ℂ)) • H := by
+    simp [K, smul_smul, mul_comm]
+  change HasDerivAt (fun t : ℝ => ampAct (NormedSpace.exp ((t : ℂ) • K)) A i j)
+    (ampAct K A i j) 0 at hR
+  simpa [hsc, K, ampAct_smul, ampEvolve, Matrix.smul_apply, smul_eq_mul] using hR
+
+theorem ampEvolve_unitary (H : Matrix (m × n) (m × n) ℂ)
+    (hH : H.IsHermitian) (t : ℝ) :
+    let U := NormedSpace.exp ((-Complex.I * (t : ℂ)) • H)
+    Uᴴ * U = 1 ∧ U * Uᴴ = 1 := by
+  let K : Matrix (m × n) (m × n) ℂ := (-Complex.I * (t : ℂ)) • H
+  have hK : Kᴴ = -K := by
+    dsimp [K]
+    rw [Matrix.conjTranspose_smul, hH.eq]
+    congr 1
+    simp [Complex.star_def]
+  have hs : (NormedSpace.exp K)ᴴ = NormedSpace.exp (-K) := by
+    change star (NormedSpace.exp K) = _
+    rw [NormedSpace.star_exp]
+    change NormedSpace.exp Kᴴ = _
+    rw [hK]
+  change (NormedSpace.exp K)ᴴ * NormedSpace.exp K = 1 ∧
+    NormedSpace.exp K * (NormedSpace.exp K)ᴴ = 1
+  rw [hs]
+  constructor
+  · rw [← NormedSpace.exp_add_of_commute (Commute.refl K).neg_left, neg_add_cancel, NormedSpace.exp_zero]
+  · rw [← NormedSpace.exp_add_of_commute (Commute.refl K).neg_right, add_neg_cancel, NormedSpace.exp_zero]
+
+theorem unitary_mulVec_norm (U : Matrix k k ℂ) (hU : Uᴴ * U = 1)
+    (hU' : U * Uᴴ = 1) (v : EuclideanSpace ℂ k) :
+    ‖(EuclideanSpace.equiv k ℂ).symm (U *ᵥ v)‖ = ‖v‖ := by
+  let w : EuclideanSpace ℂ k := (EuclideanSpace.equiv k ℂ).symm (U *ᵥ v)
+  change ‖w‖ = ‖v‖
+  have hUn := orthonormalColumns_norm_le_one U hU
+  have hUcn : ‖Uᴴ‖ ≤ 1 := by simpa [Matrix.l2_opNorm_conjTranspose] using hUn
+  have h1 : ‖w‖ ≤ ‖v‖ := by
+    calc
+      ‖w‖ ≤ ‖U‖ * ‖v‖ := Matrix.l2_opNorm_mulVec U v
+      _ ≤ 1 * ‖v‖ := mul_le_mul_of_nonneg_right hUn (norm_nonneg _)
+      _ = _ := one_mul _
+  have hv : (EuclideanSpace.equiv k ℂ).symm (Uᴴ *ᵥ w) = v := by
+    apply (EuclideanSpace.equiv k ℂ).injective
+    change Uᴴ *ᵥ (U *ᵥ v) = (EuclideanSpace.equiv k ℂ) v
+    rw [Matrix.mulVec_mulVec, hU, Matrix.one_mulVec]
+    rfl
+  have h2 : ‖v‖ ≤ ‖w‖ := by
+    calc
+      ‖v‖ = ‖(EuclideanSpace.equiv k ℂ).symm (Uᴴ *ᵥ w)‖ := congrArg norm hv.symm
+      _ ≤ ‖Uᴴ‖ * ‖w‖ := Matrix.l2_opNorm_mulVec Uᴴ w
+      _ ≤ 1 * ‖w‖ := mul_le_mul_of_nonneg_right hUcn (norm_nonneg _)
+      _ = _ := one_mul _
+  exact le_antisymm h1 h2
+
+theorem ampEvolve_normalized (H : Matrix (m × n) (m × n) ℂ)
+    (hH : H.IsHermitian) (A : Matrix m n ℂ)
+    (hn : ∑ i, ∑ j, ‖A i j‖ ^ 2 = 1) (t : ℝ) :
+    ∑ i, ∑ j, ‖ampEvolve H A t i j‖ ^ 2 = 1 := by
+  let U := NormedSpace.exp ((-Complex.I * (t : ℂ)) • H)
+  let v : EuclideanSpace ℂ (m × n) :=
+    (EuclideanSpace.equiv (m × n) ℂ).symm (fun q => A q.1 q.2)
+  obtain ⟨hU, hU'⟩ := ampEvolve_unitary H hH t
+  have he := congrArg (fun r : ℝ => r^2) (unitary_mulVec_norm U hU hU' v)
+  rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq] at he
+  change (∑ q : m × n, ‖(U *ᵥ (fun q => A q.1 q.2)) q‖^2) =
+    ∑ q : m × n, ‖A q.1 q.2‖^2 at he
+  rw [Fintype.sum_prod_type, Fintype.sum_prod_type] at he
+  exact he.trans hn
+
+theorem fixedLeft_hasDerivAt (X : Matrix m m ℂ) (A : ℝ → Matrix m n ℂ) (C : Matrix m n ℂ)
+    (hA : ∀ i j, HasDerivAt (fun t => A t i j) (C i j) 0) (i : m) (j : n) :
+    HasDerivAt (fun t => (X * A t) i j) ((X * C) i j) 0 := by
+  simpa only [Matrix.mul_apply] using
+    (HasDerivAt.fun_sum (u := Finset.univ) fun k _ => (hA k j).const_mul (X i k))
+
+#print axioms ampEvolve_hasDerivAt
+#print axioms ampEvolve_unitary
+#print axioms ampEvolve_normalized
+#print axioms fixedLeft_hasDerivAt
+end EvolutionBridge
+
 end PC005536Research
