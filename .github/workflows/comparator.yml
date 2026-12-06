@@ -1,0 +1,79 @@
+name: PC-005536 independent sandboxed comparator
+on:
+  push:
+    paths:
+      - '.github/workflows/comparator.yml'
+      - 'submission/Solution.lean'
+      - 'scripts/check_registered_source.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparator:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Install the standard sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+          sudo mkdir -p /run/user /opt/pc-5536-comparator /opt/lean-env/PhysLean
+          sudo chown -R "$(id -u):$(id -g)" /opt/pc-5536-comparator /opt/lean-env/PhysLean
+          bwrap --unshare-user --unshare-pid --ro-bind / / --proc /proc --dev /dev -- /bin/true
+      - name: Reconstruct the fingerprint-checked challenge in the runner
+        run: |
+          set -euo pipefail
+          WORK=/opt/pc-5536-comparator
+          PHYS=/opt/lean-env/PhysLean
+          python scripts/check_registered_source.py submission/Solution.lean "$WORK/Challenge.lean"
+          cp submission/Solution.lean "$WORK/Solution.lean"
+          cp lean-toolchain "$WORK/lean-toolchain"
+          git -C "$PHYS" init -q
+          git -C "$PHYS" remote add origin https://github.com/leanprover-community/physlib
+          git -C "$PHYS" fetch -q --depth 1 origin 4a0b4acf65e13854b5c99a167749d295f849c958
+          git -C "$PHYS" checkout -q FETCH_HEAD
+          test "$(git -C "$PHYS" rev-parse HEAD)" = 4a0b4acf65e13854b5c99a167749d295f849c958
+          mkdir -p "$PHYS/.lake"
+          mv .lake/packages "$PHYS/.lake/packages"
+          test "$(git -C "$PHYS/.lake/packages/mathlib" rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          w = Path("/opt/pc-5536-comparator")
+          phys = Path("/opt/lean-env/PhysLean")
+          manifest = json.loads((phys / "lake-manifest.json").read_text())
+          root = json.loads(Path("lake-manifest.json").read_text())
+          assert {x["name"]:x["rev"] for x in root["packages"]} == {x["name"]:x["rev"] for x in manifest["packages"]}
+          manifest["packagesDir"] = str(phys / ".lake/packages")
+          manifest["packages"] = [{"type":"path","scope":"","name":"Physlib","manifestFile":"lake-manifest.json","inherited":False,"dir":str(phys),"copy":False,"configFile":"lakefile.toml"}] + [dict(x,inherited=True) for x in manifest["packages"]]
+          manifest["name"] = "LeanTask"
+          manifest["lakeDir"] = ".lake"
+          manifest["fixedToolchain"] = False
+          (w/"lake-manifest.json").write_text(json.dumps(manifest,indent=2))
+          (w/"lakefile.toml").write_text('name = "LeanTask"\npackagesDir = "/opt/lean-env/PhysLean/.lake/packages"\n[[require]]\nname = "Physlib"\npath = "/opt/lean-env/PhysLean"\n[[lean_lib]]\nname = "Challenge"\n[[lean_lib]]\nname = "Solution"\n')
+          (w/"comparator.json").write_text(json.dumps({"challenge_module":"Challenge","solution_module":"Solution","theorem_names":["PC005536.vonNeumann_crossover_sublogarithmic"],"permitted_axioms":["propext","Quot.sound","Classical.choice"]}))
+          PY
+          sed -i 's/^enableArtifactCache = true$/enableArtifactCache = false/' "$PHYS/lakefile.toml"
+          git config --global --add safe.directory '*'
+          cd "$WORK"
+          lean --version
+          lake --version
+          sha256sum Solution.lean
+      - name: Run Lean's unmodified comparator with sandbox enabled
+        run: |
+          set -euo pipefail
+          cd /opt/pc-5536-comparator
+          lake comparator --config=comparator.json 2>&1 | tee "$GITHUB_WORKSPACE/comparator_output.txt"
+      - name: Upload verification transcript
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PC-005536-comparator-transcript
+          path: comparator_output.txt
+          if-no-files-found: warn
