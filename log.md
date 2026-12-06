@@ -18,3 +18,12 @@ Official environment probe (a minimal import-only file, not a solution):
 {"valid": false, "level": null, "milestone": null, "score": null, "message": "Lean environment not found at /opt/lean-env"}
 
 - The dedicated public repository PC-005536 has now been created. Original research materials are being committed; the gated task package is not redistributed. The official theorem remains unverified.
+
+## Formalization completed on 2026-12-06
+
+- [CI 47567186028](https://github.com/youn34756-ship-it/PC-005536/actions/runs/47567186028) successfully built the full 1,897-line Lean development and separately compiled the submission file using Lean 4.35.0 and the pinned Mathlib commit. The registered target `PC005536.vonNeumann_crossover_sublogarithmic` depends exactly on `propext, Classical.choice, Quot.sound`.
+- The committed `submission/Solution.lean` has the identical Git blob `39fd7ac0fa1519985dc416bfd8138fdf3e4479ad`. No proof placeholders or additional axioms are present.
+- Reopened the original supplied task archive; recomputed the normalized Challenge.lean SHA-256: `7b339fb1bded6ba5b3b66e3161d24662fe08a4a24afcdb9fcb1688c105d434d7`. It matches the registered statement and definitions extracted from the public proof.
+- The official statement is proved via the explicit bound `4 sqrt(log d)`, sufficient for its uniform `o(log d)` conclusion. The sharper written result and lower bounds are outside the Lean scope.
+- Independent sandboxed comparator workflows were launched at [47608013925](https://github.com/youn34756-ship-it/PC-005536/actions/runs/47608013925) (pinned Physlib and Mathlib) and [47608062713](https://github.com/youn34756-ship-it/PC-005536/actions/runs/47608062713) (same pinned Mathlib imports). These use a fingerprint-checked reference statement reconstructed at runtime, not a redistribution of the gated archive. The original official Python wrapper is not available in its required local environment.
+- Rechecked the official issue list for both PC identifiers and source-paper title; no competing submission was surfaced. The latest official founding catalogue still lists the problem as open. See the actual results in `check_output.txt` and the selected redacted engineering trace at `trace/verification.md`.
