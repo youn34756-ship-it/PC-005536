@@ -106,3 +106,39 @@ The original Python checker requires /opt/lean-env and has not produced an accep
 Independent sandboxed Lean comparator runs:
 https://github.com/youn34756-ship-it/PC-005536/actions/runs/47608013925
 https://github.com/youn34756-ship-it/PC-005536/actions/runs/47608062713
+
+Actual independent comparator attempts on the earlier proof:
+Run 47608013925 (dependency cache replay error):
+Registered definition and target source fingerprint matches the uploaded task.
+Resolving dependencies
+Building Challenge
+error: read-only file system (error code: 30)
+  file: /opt/lean-env/PhysLean/.lake/packages/proofwidgets/widget/package-lock.json.hash
+error: read-only file system (error code: 30)
+  file: /opt/lean-env/PhysLean/.lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/List/Find.olean.private.hash
+error: read-only file system (error code: 30)
+  file: /opt/lean-env/PhysLean/.lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Set/Opposite.olean.private.hash
+Some required targets logged failures:
+error: build failed
+error: Child exited with 1
+
+Run 47608062713 (structural definition mismatch despite identical source text):
+Registered definition and target source fingerprint matches the uploaded task.
+Resolving dependencies
+Building Challenge
+Build completed successfully (9048 jobs).
+Building Solution
+Build completed successfully (9048 jobs).
+error: Const does not match between challenge and target 'PC005536.entropyAlongEvolution'
+
+Run 47608229033 (pinned Physlib replay repaired, same structural definition mismatch):
+Registered definition and target source fingerprint matches the uploaded task.
+Build completed successfully (9050 jobs).
+Resolving dependencies
+Building Challenge
+Build completed successfully (9048 jobs).
+Building Solution
+Build completed successfully (9048 jobs).
+error: Const does not match between challenge and target 'PC005536.entropyAlongEvolution'
+
+The mismatch is not treated as a pass. The candidate was reordered so the original official definitions elaborate first, without changing their statements or proof. New candidate blob: a1d03daac931b29ff6fff797de2b383a856ce884. Reverification runs: 47608427133, 47608427139, 47608455040, 47608458782.
