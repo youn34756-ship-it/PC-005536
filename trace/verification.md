@@ -43,3 +43,20 @@ The proof has no extra axioms or placeholders. The original challenge's normaliz
 ## Novelty search
 
 The official issues were queried for PC-5536, PC-005536 and Spectral Small-Incremental; no matching issues were returned at the time of the search. The catalogue still lists the problem as open. The source paper [arXiv:2509.12014v2](https://arxiv.org/html/2509.12014v2) and its [published record](https://doi.org/10.1103/8fcr-5tf4) were opened. The absence of search results is not a guarantee of priority.
+
+## Successful final comparator runs
+
+The structural comparison failure in the earlier candidate was repaired by elaborating the unchanged registered definitions first. The current proof is commit bbe5fef24b5f5a96a795fdf1679325a8f0a3cd95 and blob a1d03daac931b29ff6fff797de2b383a856ce884. Actual results:
+- [Local build and audit 47608455040](https://github.com/youn34756-ship-it/PC-005536/actions/runs/47608455040): success.
+- [Standard comparator 47608427133](https://github.com/youn34756-ship-it/PC-005536/actions/runs/47608427133): success.
+- [Independent repeat 47608458782](https://github.com/youn34756-ship-it/PC-005536/actions/runs/47608458782): success.
+- [Pinned Physlib and Mathlib comparator 47608427139](https://github.com/youn34756-ship-it/PC-005536/actions/runs/47608427139): success.
+
+All successful comparator outputs include:
+
+```text
+Lean default kernel accepts the solution
+Your solution is okay!
+```
+
+The official task Python wrapper's A/L4 verdict remains unavailable; the actual comparator transcripts are recorded, not a simulated JSON verdict.
