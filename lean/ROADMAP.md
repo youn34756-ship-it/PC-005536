@@ -1,5 +1,39 @@
 # Lean verification status
 
+## Registered theorem verified by the actual comparator
+
+The exact registered theorem `PC005536.vonNeumann_crossover_sublogarithmic` is proved in [submission/Solution.lean](../submission/Solution.lean). The development file is identical.
+
+- [Standalone build and final axiom audit, run 47608455040](https://github.com/youn34756-ship-it/PC-005536/actions/runs/47608455040): success.
+- [Standard sandboxed comparator, run 47608427133](https://github.com/youn34756-ship-it/PC-005536/actions/runs/47608427133): success.
+- [Independent repeat, run 47608458782](https://github.com/youn34756-ship-it/PC-005536/actions/runs/47608458782): success.
+
+The comparator used Lean 4.35.0 and the exact pinned Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`. The reference statement was reconstructed from the original definitions in the solution and compared to the normalized fingerprint obtained directly from the supplied official archive. All original definitions and theorem statement were retained. The comparator checked the declarations, the kernel replay, and permitted axioms, with the sandbox enabled.
+
+```text
+'PC005536.vonNeumann_crossover_sublogarithmic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean default kernel accepts the solution
+Your solution is okay!
+```
+
+Verified submission Git blob: `a1d03daac931b29ff6fff797de2b383a856ce884`.
+
+SHA-256: `d1644d0393826fb2eb93a5d948fea4ddeb27a515728534aa21af8879f2273155`.
+
+Normalized original Challenge.lean SHA-256: `7b339fb1bded6ba5b3b66e3161d24662fe08a4a24afcdb9fcb1688c105d434d7`.
+
+The formal proof establishes the explicit uniform bound `4 sqrt(log d)`. The full analytic Rényi theorem and matching lower bounds are outside the registered formal target and are not claimed to be Lean-verified.
+
+The original task Python wrapper requires its prescribed /opt/lean-env installation. Its A/L4 JSON verdict remains unavailable here; the actual comparator output is in [check_output.txt](../check_output.txt). No platform acceptance is claimed before the official review.
+
+## Debugging history
+
+The earlier locally compiling proof was rejected by the structural comparator for the elaborated `entropyAlongEvolution` declaration. Moving the unchanged official definitions before the auxiliary development resolved that rejection, and the new file was recompiled and independently accepted.
+
+<details><summary>Earlier stages (historical)</summary>
+
+# Lean verification status
+
 ## Complete local formalization of the registered target
 
 The exact registered theorem `PC005536.vonNeumann_crossover_sublogarithmic` is proved in [submission/Solution.lean](../submission/Solution.lean). The source development file is `ScalarCrossover.lean`.
@@ -73,6 +107,9 @@ for the actual entropyAlongEvolution including rank-deficient states;
 assemble the exact official theorem in submission/Solution.lean; run
 the official comparator and audit its axiom dependency. No official
 milestone or submission is claimed.
+
+
+</details>
 
 
 </details>
