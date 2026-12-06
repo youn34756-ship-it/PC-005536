@@ -1,0 +1,54 @@
+name: PC-005536 exact-target comparator with pinned Mathlib
+on:
+  push:
+    paths:
+      - '.github/workflows/comparator-mathlib.yml'
+      - 'submission/Solution.lean'
+      - 'scripts/check_registered_source.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Prepare exact registered statement and submission
+        run: |
+          set -euo pipefail
+          python scripts/check_registered_source.py submission/Solution.lean Challenge.lean
+          cp submission/Solution.lean Solution.lean
+          cat >> lakefile.toml <<'TOML'
+
+          [[lean_lib]]
+          name = "Challenge"
+
+          [[lean_lib]]
+          name = "Solution"
+          TOML
+          cat > comparator.json <<'JSON'
+          {"challenge_module":"Challenge","solution_module":"Solution","theorem_names":["PC005536.vonNeumann_crossover_sublogarithmic"],"permitted_axioms":["propext","Quot.sound","Classical.choice"]}
+          JSON
+          lean --version
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+          sha256sum Solution.lean
+      - name: Run standard sandboxed Lean comparator
+        run: |
+          set -euo pipefail
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y bubblewrap
+          fi
+          lake comparator --config=comparator.json 2>&1 | tee comparator_mathlib_output.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PC-005536-exact-target-comparator
+          path: comparator_mathlib_output.txt
+          if-no-files-found: warn
