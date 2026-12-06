@@ -1,3 +1,460 @@
+PC-005536: successful actual sandboxed Lean comparator transcript
+CI run: https://github.com/youn34756-ship-it/PC-005536/actions/runs/47608427133
+Verified commit: bbe5fef24b5f5a96a795fdf1679325a8f0a3cd95
+Verified submission Git blob: a1d03daac931b29ff6fff797de2b383a856ce884
+d1644d0393826fb2eb93a5d948fea4ddeb27a515728534aa21af8879f2273155  Solution.lean
+Lean 4.35.0, pinned Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679.
+Reference source fingerprint matches the original uploaded Challenge.lean.
+Command: lake comparator --config=comparator.json
+Result: exit success, sandbox enabled, original theorem name and three permitted axioms.
+This is an independent run of the actual Lean comparator on the exact registered definitions and statement, not an A/L4 JSON verdict from the original Physics Commons Python wrapper.
+
+Resolving dependencies
+Building Challenge
+⚠ [9047/9048] Built Challenge (4.1s)
+warning: Challenge.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Challenge.lean:43:8: declaration uses `sorry`
+Build completed successfully (9048 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, PC005536.vonNeumann_crossover_sublogarithmic, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+⚠ [9047/9048] Built Solution (15s)
+warning: Solution.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: Solution.lean:91:0: 'PC005536Research.scalarCrossover' depends on axioms: [propext, Classical.choice, Quot.sound]
+warning: Solution.lean:145:43: This simp argument is unused:
+  zero_sub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [sub_neg_eq_add, zero_add, neg_neg, div_one, Real.one_rpow, mul_one] at hi
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Solution.lean:145:53: This simp argument is unused:
+  neg_neg
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [sub_neg_eq_add, zero_add, zero_sub, div_one, Real.one_rpow, mul_one] at hi
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Solution.lean:155:33: Variable name `hC` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hC
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+info: Solution.lean:190:0: 'PC005536Research.halfStripDerivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:191:0: 'PC005536Research.sqrtCrossover' depends on axioms: [propext, Classical.choice, Quot.sound]
+warning: Solution.lean:207:0: automatically included section variable(s) unused in theorem `PC005536Research.kernelTerm_norm`:
+  [Fintype ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:212:20: This simp argument is unused:
+  norm_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [kernelTerm, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hx i), abs_of_nonneg (hx j),
+    Complex.norm_exp, Complex.mul_re]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Solution.lean:278:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Solution.lean:271:6: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Solution.lean:271:6: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:278:4: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:278:8: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:310:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Solution.lean:299:6: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Solution.lean:299:6: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:310:4: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:310:8: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:333:13: This simp argument is unused:
+  norm_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [u, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hx i), Complex.norm_exp, Complex.mul_re, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Solution.lean:380:0: 'PC005536Research.finiteCompressionDerivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+warning: Solution.lean:395:0: automatically included section variable(s) unused in theorem `PC005536Research.orthonormalColumns_norm_le_one`:
+  [DecidableEq p]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq p] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:417:0: automatically included section variable(s) unused in theorem `PC005536Research.hermitian_row_bound_of_col`:
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:463:0: automatically included section variable(s) unused in theorem `PC005536Research.blockLift_mulVec`:
+  [DecidableEq p]
+  [DecidableEq m]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq p] [DecidableEq m] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:471:51: This simp argument is unused:
+  eq_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [blockLift, Fintype.sum_prod_type, ite_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Solution.lean:518:0: 'PC005536Research.orthonormalColumns_norm_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:519:0: 'PC005536Research.compress_norm_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:520:0: 'PC005536Research.hermitian_row_bound_of_col' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:521:0: 'PC005536Research.quadratic_form_norm_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:522:0: 'PC005536Research.blockLift_mulVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:523:0: 'PC005536Research.blockLift_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+warning: Solution.lean:537:0: automatically included section variable(s) unused in theorem `PC005536Research.gram_diag_re`:
+  [Fintype m]
+  [DecidableEq m]
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype m] [DecidableEq m] [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:562:0: automatically included section variable(s) unused in theorem `PC005536Research.leftSchmidtRows`:
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:584:0: automatically included section variable(s) unused in theorem `PC005536Research.colL2_le_opNorm`:
+  [DecidableEq m]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq m] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:597:0: automatically included section variable(s) unused in theorem `PC005536Research.rowL2_mul_le`:
+  [Fintype m]
+  [DecidableEq m]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype m] [DecidableEq m] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:604:17: This simp argument is unused:
+  norm_star
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rowL2]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Solution.lean:610:25: This simp argument is unused:
+  norm_star
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rowL2, hentry]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Solution.lean:615:0: automatically included section variable(s) unused in theorem `PC005536Research.diagonalProduct_le`:
+  [DecidableEq m]
+  [DecidableEq k]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq m] [DecidableEq k] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+info: Solution.lean:679:0: 'PC005536Research.gram_eigenvalues_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:680:0: 'PC005536Research.leftSchmidtRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:681:0: 'PC005536Research.diagonalCompression_le_schmidtSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+warning: Solution.lean:691:0: automatically included section variable(s) unused in theorem `PC005536Research.logarithmic_sum_im`:
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:719:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Solution.lean:719:4: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:719:8: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+info: Solution.lean:762:0: 'PC005536Research.logarithmic_sum_im' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:763:0: 'PC005536Research.matrixEntropyRateBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:764:0: 'PC005536Research.matrixEntropyRateCrossover' depends on axioms: [propext, Classical.choice, Quot.sound]
+warning: Solution.lean:781:57: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Solution.lean:785:66: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Solution.lean:802:66: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Solution.lean:781:53: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:781:57: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:785:62: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:785:66: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:802:62: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:802:66: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:826:47: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Solution.lean:826:43: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:826:47: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+info: Solution.lean:862:0: 'PC005536Research.positiveEntropy_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:863:0: 'PC005536Research.smallEntropy_root_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:864:0: 'PC005536Research.zeroEntropy_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+warning: Solution.lean:1007:4: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Solution.lean:1007:4: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+info: Solution.lean:1010:0: 'PC005536Research.weightedPositiveRemainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1011:0: 'PC005536Research.weightedZeroRemainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1012:0: 'PC005536Research.weightedPositive_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1013:0: 'PC005536Research.weightedZero_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+warning: Solution.lean:1025:0: automatically included section variable(s) unused in theorem `PC005536Research.contraction_of_gram_diagonal`:
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:1052:0: automatically included section variable(s) unused in theorem `PC005536Research.rightSchmidtFrame_star`:
+  [Fintype m]
+  [DecidableEq m]
+  [Fintype n]
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:1109:0: automatically included section variable(s) unused in theorem `PC005536Research.productFrame_gram`:
+  [DecidableEq m]
+  [DecidableEq n]
+  [Fintype k]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq m] [DecidableEq n] [Fintype k] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:1124:71: This simp argument is unused:
+  Matrix.mul_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Matrix.one_apply_eq, one_mul, Matrix.diagonal_apply_eq, Matrix.conjTranspose_apply, star_sum,
+    star_mul, star_star]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Solution.lean:1125:6: This simp argument is unused:
+  Matrix.conjTranspose_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Matrix.one_apply_eq, one_mul, Matrix.diagonal_apply_eq, Matrix.mul_apply, star_sum, star_mul,
+    star_star]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Solution.lean:1151:0: 'PC005536Research.rightSchmidtFrame_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1152:0: 'PC005536Research.schmidtFrame_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1153:0: 'PC005536Research.productFrame_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1154:0: 'PC005536Research.productFrame_norm_le_of_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1155:0: 'PC005536Research.compress_norm_le_of_contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+warning: Solution.lean:1222:2: Unused tactic linter: `unfold rowL2 at hs` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:1228:0: automatically included section variable(s) unused in theorem `PC005536Research.weightedEntropy_at_reference`:
+  [DecidableEq m]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq m] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:1262:0: automatically included section variable(s) unused in theorem `PC005536Research.rowSq_littleO`:
+  [Fintype m]
+  [DecidableEq m]
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype m] [DecidableEq m] [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:1267:0: automatically included section variable(s) unused in theorem `PC005536Research.rowRoot_bigO`:
+  [Fintype m]
+  [DecidableEq m]
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype m] [DecidableEq m] [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+info: Solution.lean:1282:0: 'PC005536Research.spectrumMoment_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1283:0: 'PC005536Research.spectrumVariance_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1284:0: 'PC005536Research.weightedEntropy_at_reference' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1285:0: 'PC005536Research.rowSq_littleO' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1286:0: 'PC005536Research.rowRoot_bigO' depends on axioms: [propext, Classical.choice, Quot.sound]
+warning: Solution.lean:1297:0: automatically included section variable(s) unused in theorem `PC005536Research.gramEntry_hasDerivAt`:
+  [Fintype m]
+  [DecidableEq m]
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype m] [DecidableEq m] [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:1306:0: automatically included section variable(s) unused in theorem `PC005536Research.gramRate_diag_re`:
+  [Fintype m]
+  [DecidableEq m]
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype m] [DecidableEq m] [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:1309:26: This simp argument is unused:
+  Complex.mul_im
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Complex.mul_re]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Solution.lean:1310:4: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Solution.lean:1310:4: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:1407:44: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+info: Solution.lean:1433:0: 'PC005536Research.gramEntry_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1434:0: 'PC005536Research.gramRate_diag_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1435:0: 'PC005536Research.gramEntropy_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+warning: Solution.lean:1457:0: automatically included section variable(s) unused in theorem `PC005536Research.ampAct_smul`:
+  [DecidableEq m]
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq m] [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:1506:10: This simp argument is unused:
+  Complex.star_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Solution.lean:1505:4: Unused tactic linter: `congr 1` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Solution.lean:1524:5: Variable name `hU'` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hU'
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Solution.lean:1563:0: automatically included section variable(s) unused in theorem `PC005536Research.fixedLeft_hasDerivAt`:
+  [DecidableEq m]
+  [Fintype n]
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq m] [Fintype n] [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+info: Solution.lean:1569:0: 'PC005536Research.ampEvolve_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1570:0: 'PC005536Research.ampEvolve_unitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1571:0: 'PC005536Research.ampEvolve_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1572:0: 'PC005536Research.fixedLeft_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+warning: Solution.lean:1583:0: automatically included section variable(s) unused in theorem `PC005536Research.frameAdjoint_apply`:
+  [DecidableEq m]
+  [DecidableEq n]
+  [Fintype k]
+  [DecidableEq k]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq m] [DecidableEq n] [Fintype k] [DecidableEq k] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:1598:0: automatically included section variable(s) unused in theorem `PC005536Research.frame_reconstruct`:
+  [Fintype m]
+  [DecidableEq m]
+  [Fintype n]
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:1653:38: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Solution.lean:1666:38: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Solution.lean:1715:2: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Solution.lean:1715:2: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+info: Solution.lean:1717:0: 'PC005536Research.frameAdjoint_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1718:0: 'PC005536Research.frame_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1719:0: 'PC005536Research.compressed_spectral_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solution.lean:1720:0: 'PC005536Research.gramRate_compressed' depends on axioms: [propext, Classical.choice, Quot.sound]
+warning: Solution.lean:1736:0: automatically included section variable(s) unused in theorem `PC005536Research.gramEig_nonneg`:
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Solution.lean:1739:0: automatically included section variable(s) unused in theorem `PC005536Research.gramEig_spectral`:
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+info: Solution.lean:1851:0: 'PC005536Research.jointEntropyRateBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+warning: Solution.lean:1891:38: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Solution.lean:1891:48: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+info: Solution.lean:1903:0: 'PC005536.vonNeumann_crossover_sublogarithmic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (9048 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, PC005536.vonNeumann_crossover_sublogarithmic, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+
+--- Earlier build and comparator debugging history ---
+
 PC-005536 verification record
 Verified proof blob: 39fd7ac0fa1519985dc416bfd8138fdf3e4479ad
 Verified proof commit: 7e02fbaa6d68ccee7fdb5328cfe1dd9dca1337ee
@@ -142,3 +599,4 @@ Build completed successfully (9048 jobs).
 error: Const does not match between challenge and target 'PC005536.entropyAlongEvolution'
 
 The mismatch is not treated as a pass. The candidate was reordered so the original official definitions elaborate first, without changing their statements or proof. New candidate blob: a1d03daac931b29ff6fff797de2b383a856ce884. Reverification runs: 47608427133, 47608427139, 47608455040, 47608458782.
+
