@@ -23,6 +23,7 @@ See [PROOF.md](PROOF.md) for a complete analytic derivation, explicit matching l
 - The Lean proof establishes the required uniform bound `4 sqrt(log d)`, hence the official `o(log d)` claim. The sharper analytic three-parameter theorem and lower bounds are not part of the registered Lean target and are not claimed to be formalized. The original official comparator in its prescribed Physlib/bubblewrap environment has not yet been run; no A/L4 verdict or official acceptance is claimed.
 - A numerical diagnostic of the lower-bound construction and random small-system derivative identities is supplied in `numerics/check.py` (Python 3, NumPy, SciPy). Run `python numerics/check.py`.
 - The official gated task package is not redistributed here. Obtain it from the official dataset if you have access. See `lean/ROADMAP.md` for the formalization obligations.
+- [check_output.txt](check_output.txt) records actual build and axiom-audit output; [trace/verification.md](trace/verification.md) links the redacted AI-assisted engineering record, commit history, and CI runs. The official Python wrapper's A/L4 verdict is not fabricated.
 - `log.md` records the limited novelty search and verification status. Absence of search results is not a claim of absolute priority.
 
 ## Source
