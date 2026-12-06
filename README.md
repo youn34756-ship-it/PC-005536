@@ -30,4 +30,6 @@ See [PROOF.md](PROOF.md) for a complete analytic derivation, explicit matching l
 
 ## Source
 
-D. Kim et al., *Spectral Small-Incremental-Entangling: Breaking Quasi-Polynomial Complexity Barriers in Long-Range Interacting Systems*, [arXiv:2509.12014v2](https://arxiv.org/html/2509.12014v2), Section X, Problem 1; published as *Phys. Rev. X* **16**, 041035 (2026), [DOI:10.1103/8fcr-5tf4](https://doi.org/10.1103/8fcr-5tf4). This work poses the unification problem and gives the separate spectral and dimension-based bounds. The joint estimate below is a proposed analytic resolution of the asymptotic question, not a claim to have settled all open directions in that paper.
+D. Kim et al., *Spectral Small-Incremental-Entangling: Breaking Quasi-Polynomial Complexity Barriers in Long-Range Interacting Systems*, [arXiv:2509.12014v2](https://arxiv.org/html/2509.12014v2), Section X, Problem 1; published as *Phys. Rev. X* **16**, 041035 (2026), [DOI:10.1103/8fcr-5tf4](https://doi.org/10.1103/8fcr-5tf4). This work poses the unification problem and gives the separate spectral and dimension-based bounds. The joint estimate below is a proposed analytic resolution of the asymptotic question, not a claim to have settled all open directions in that paper. 
+
+The [additional comparator run with pinned Physlib 4a0b4acf65e13854b5c99a167749d295f849c958 and Mathlib](https://github.com/youn34756-ship-it/PC-005536/actions/runs/47608427139) also completed successfully under standard bubblewrap. The original platform's Python-wrapper JSON verdict is still pending.
