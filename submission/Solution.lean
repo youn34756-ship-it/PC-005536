@@ -1,4 +1,49 @@
 import Mathlib
+
+section OfficialDefinitions
+open scoped BigOperators Matrix Matrix.Norms.L2Operator
+noncomputable section
+namespace PC005536
+
+abbrev Support (a b : ℕ) := Fin a × Fin b
+abbrev Side (a r : ℕ) := Fin a × Fin r
+
+def extendByIdentity {a b : ℕ} (V : Matrix (Support a b) (Support a b) ℂ) (r s : ℕ) :
+    Matrix (Side a r × Side b s) (Side a r × Side b s) ℂ :=
+  fun i j =>
+    if i.1.2 = j.1.2 ∧ i.2.2 = j.2.2 then
+      V (i.1.1, i.2.1) (j.1.1, j.2.1)
+    else 0
+
+def actOnState {m n : Type*} [Fintype m] [Fintype n]
+    (V : Matrix (m × n) (m × n) ℂ) (ψ : Matrix m n ℂ) : Matrix m n ℂ :=
+  fun i j => (V *ᵥ (fun k => ψ k.1 k.2)) (i, j)
+
+def reducedEigenvalues {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+    (ψ : Matrix m n ℂ) : m → ℝ :=
+  (Matrix.isHermitian_mul_conjTranspose_self ψ).eigenvalues
+
+def schmidtSum {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+    (ψ : Matrix m n ℂ) : ℝ :=
+  ∑ i, Real.sqrt (reducedEigenvalues ψ i)
+
+def SpectralStrengthLE {a b : ℕ} (V : Matrix (Support a b) (Support a b) ℂ) (g : ℝ) : Prop :=
+  ∀ (r s : ℕ) (x : Side a r → ℂ) (y : Side b s → ℂ),
+    (∑ i, ‖x i‖ ^ 2) = 1 → (∑ j, ‖y j‖ ^ 2) = 1 →
+    schmidtSum (actOnState (extendByIdentity V r s) (fun i j => x i * y j)) ≤ g
+
+def vonNeumannEntropy {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+    (ψ : Matrix m n ℂ) : ℝ :=
+  -(∑ i, reducedEigenvalues ψ i * Real.log (reducedEigenvalues ψ i))
+
+def entropyAlongEvolution {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
+    (V : Matrix (m × n) (m × n) ℂ) (ψ : Matrix m n ℂ) (t : ℝ) : ℝ :=
+  vonNeumannEntropy (actOnState (NormedSpace.exp ((-Complex.I * (t : ℂ)) • V)) ψ)
+
+end PC005536
+end
+end OfficialDefinitions
+
 namespace PC005536Research
 theorem scalarCrossover (C ε : ℝ) (hC : 0 ≤ C) (hε : 0 < ε) :
     ∃ D : ℕ, 2 ≤ D ∧ ∀ d : ℕ, D ≤ d →
@@ -1808,46 +1853,9 @@ end JointEntropyTheorem
 
 end PC005536Research
 
-
 open scoped BigOperators Matrix Matrix.Norms.L2Operator
 noncomputable section
 namespace PC005536
-
-abbrev Support (a b : ℕ) := Fin a × Fin b
-abbrev Side (a r : ℕ) := Fin a × Fin r
-
-def extendByIdentity {a b : ℕ} (V : Matrix (Support a b) (Support a b) ℂ) (r s : ℕ) :
-    Matrix (Side a r × Side b s) (Side a r × Side b s) ℂ :=
-  fun i j =>
-    if i.1.2 = j.1.2 ∧ i.2.2 = j.2.2 then
-      V (i.1.1, i.2.1) (j.1.1, j.2.1)
-    else 0
-
-def actOnState {m n : Type*} [Fintype m] [Fintype n]
-    (V : Matrix (m × n) (m × n) ℂ) (ψ : Matrix m n ℂ) : Matrix m n ℂ :=
-  fun i j => (V *ᵥ (fun k => ψ k.1 k.2)) (i, j)
-
-def reducedEigenvalues {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
-    (ψ : Matrix m n ℂ) : m → ℝ :=
-  (Matrix.isHermitian_mul_conjTranspose_self ψ).eigenvalues
-
-def schmidtSum {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
-    (ψ : Matrix m n ℂ) : ℝ :=
-  ∑ i, Real.sqrt (reducedEigenvalues ψ i)
-
-def SpectralStrengthLE {a b : ℕ} (V : Matrix (Support a b) (Support a b) ℂ) (g : ℝ) : Prop :=
-  ∀ (r s : ℕ) (x : Side a r → ℂ) (y : Side b s → ℂ),
-    (∑ i, ‖x i‖ ^ 2) = 1 → (∑ j, ‖y j‖ ^ 2) = 1 →
-    schmidtSum (actOnState (extendByIdentity V r s) (fun i j => x i * y j)) ≤ g
-
-def vonNeumannEntropy {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
-    (ψ : Matrix m n ℂ) : ℝ :=
-  -(∑ i, reducedEigenvalues ψ i * Real.log (reducedEigenvalues ψ i))
-
-def entropyAlongEvolution {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
-    (V : Matrix (m × n) (m × n) ℂ) (ψ : Matrix m n ℂ) (t : ℝ) : ℝ :=
-  vonNeumannEntropy (actOnState (NormedSpace.exp ((-Complex.I * (t : ℂ)) • V)) ψ)
-
 set_option maxHeartbeats 1000000 in
 theorem vonNeumann_crossover_sublogarithmic :
     ∀ ε : ℝ, 0 < ε →
