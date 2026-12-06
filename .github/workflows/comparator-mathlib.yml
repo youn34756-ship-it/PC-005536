@@ -46,9 +46,21 @@ jobs:
             sudo apt-get install -y bubblewrap
           fi
           lake comparator --config=comparator.json 2>&1 | tee comparator_mathlib_output.txt
+      - name: Diagnose structural declaration mismatch if comparator fails
+        if: failure()
+        run: |
+          set -euo pipefail
+          for module in Challenge Solution; do
+            printf 'import %s\nset_option pp.all true in\n#print PC005536.entropyAlongEvolution\n' "$module" > Inspect.lean
+            lake env lean Inspect.lean > "$module.definition.txt" 2>&1 || true
+          done
+          diff -u Challenge.definition.txt Solution.definition.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: PC-005536-exact-target-comparator
-          path: comparator_mathlib_output.txt
+          path: |
+            comparator_mathlib_output.txt
+            Challenge.definition.txt
+            Solution.definition.txt
           if-no-files-found: warn
