@@ -59,8 +59,12 @@ jobs:
           (w/"lakefile.toml").write_text('name = "LeanTask"\npackagesDir = "/opt/lean-env/PhysLean/.lake/packages"\n[[require]]\nname = "Physlib"\npath = "/opt/lean-env/PhysLean"\n[[lean_lib]]\nname = "Challenge"\n[[lean_lib]]\nname = "Solution"\n')
           (w/"comparator.json").write_text(json.dumps({"challenge_module":"Challenge","solution_module":"Solution","theorem_names":["PC005536.vonNeumann_crossover_sublogarithmic"],"permitted_axioms":["propext","Quot.sound","Classical.choice"]}))
           PY
-          sed -i 's/^enableArtifactCache = true$/enableArtifactCache = false/' "$PHYS/lakefile.toml"
           git config --global --add safe.directory '*'
+          # As in the official environment Dockerfile, replay the public
+          # dependency caches before the comparator makes them read-only.
+          cd "$PHYS"
+          timeout 900 lake build Mathlib Batteries Aesop Qq Plausible
+          sed -i 's/^enableArtifactCache = true$/enableArtifactCache = false/' "$PHYS/lakefile.toml"
           cd "$WORK"
           lean --version
           lake --version
