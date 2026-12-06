@@ -27,7 +27,12 @@ def main():
     start = source.index(START)
     target = source.index(TARGET, start)
     proof = source.index(":= by", target)
-    recovered = PREFIX + source[start:proof + len(":= by")] + "\n  exact sorry\n\nend PC005536\n"
+    scope_end = source.index("\nend PC005536", start)
+    if scope_end < target:
+        theorem_start = source.rindex("set_option maxHeartbeats 1000000 in", scope_end, target)
+        recovered = PREFIX + source[start:scope_end] + "\n\n" + source[theorem_start:proof + len(":= by")] + "\n  exact sorry\n\nend PC005536\n"
+    else:
+        recovered = PREFIX + source[start:proof + len(":= by")] + "\n  exact sorry\n\nend PC005536\n"
     digest = hashlib.sha256(normalized(recovered).encode("utf-8")).hexdigest()
     if digest != EXPECTED:
         raise SystemExit(f"Registered source mismatch: {digest} != {EXPECTED}")
