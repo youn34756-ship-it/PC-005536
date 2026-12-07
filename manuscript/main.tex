@@ -1,0 +1,194 @@
+\documentclass[aps,prl,reprint,superscriptaddress,longbibliography,nofootinbib]{revtex4-2}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\SE}{\overline{\mathcal J}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\R}{\mathcal R}
+\begin{document}
+\title{Universal Crossover and Optimal Bounds on Quantum Entanglement Rates}
+\author{Jing-Hong Han}
+\affiliation{Department of Applied Physics, College of Science, China Agricultural University, Beijing 100083, China}
+\date{December 8, 2026}
+\begin{abstract}
+How rapidly can an interaction reshape the entanglement spectrum? We establish matching bounds on the maximal R\'enyi entanglement rate under simultaneous constraints on spectral-entangling strength, operator norm, and interaction dimension. The bounds are uniform in the R\'enyi index and independent of ancillary dimensions. Near the von Neumann index, the optimal rate exhibits an exact crossover governed by $\sinh u/u$, where $u$ is the product of the effective logarithmic dimension and the distance from index one. Explicit interactions attain the asymptotic bound. The joint estimate also yields polynomial rather than exponential dependence on effective dimension in a matrix-product-state approximation bound.
+\end{abstract}
+\maketitle
+
+\textit{Introduction.---}
+Entanglement growth links the microscopic interactions of a quantum system to the complexity of its many-body dynamics. The small-incremental-entangling (SIE) theorem bounds the von Neumann entanglement rate by the interaction norm times the logarithm of its smaller local dimension, even in the presence of arbitrary local ancillas \cite{Bravyi,VanAcoleyen}. R\'enyi entropies provide information about the entanglement spectrum that the von Neumann entropy alone cannot resolve \cite{Shi,VC}. Recently, spectral SIE bounds were formulated in terms of the spectral-entangling (SE) strength, which controls all R\'enyi indices at least one half \cite{Kim}. The two approaches capture different features of an interaction: its operator norm measures its largest energy scale, whereas its SE strength also reflects the number of Schmidt channels it can populate. Their unification was identified as an open problem in Ref.~\cite{Kim}.
+
+Here we determine the optimal joint dependence on both strengths and the interaction dimension. The result identifies an effective dimension that can be much smaller than the physical dimension. More importantly, it resolves a nonuniform limit: fixed-index power-law bounds do not recover the logarithmic von Neumann law when the R\'enyi index approaches one as the effective dimension grows. We establish the exact asymptotic crossover, with no ancillary-dimension dependence, and demonstrate its consequences for state approximation.
+
+\textit{Setting and main result.---}
+Consider a pure state on $A=A_0A'$ and $B=B_0B'$, evolving under a Hermitian interaction $V$ on $A_0B_0$, extended by identities on the arbitrary finite local ancillas $A',B'$. We write the extension as $H$ and set $\hbar=1$. Terms acting exclusively on $A$ or $B$ make no contribution to the instantaneous entropy rate. For an unnormalized vector $\phi$, let $\mathcal J(\phi)$ be the sum of its Schmidt coefficients. The SE strength is \cite{Kim}
+\begin{equation}
+ \SE(V)=\sup_{A',B',x,y}\mathcal J(H|x\rangle|y\rangle),
+ \label{eq:se}
+\end{equation}
+where the local product factors are normalized. For a normalized $\psi(t)$, write $\rho_A(t)=\Tr_B|\psi(t)\rangle\langle\psi(t)|$ and
+\begin{equation}
+ E_\alpha=\frac{\ln\Tr\rho_A^\alpha}{1-\alpha}.
+\end{equation}
+The conventions at $\alpha=1,\infty$ are the von Neumann entropy and $-\ln\|\rho_A\|$, respectively. All logarithms are natural.
+
+Let $\R_\alpha(g,v,d)$ denote the supremum of $|\partial_t^+ E_\alpha(0)|$ over all normalized initial states, finite ancillas, and Hermitian interactions satisfying
+\begin{equation}
+ \SE(V)\le g,\quad \|V\|\le v,\quad
+ \min(\dim A_0,\dim B_0)\le d.
+\end{equation}
+For $g,v>0$ and integer $d\ge2$, define
+\begin{equation}
+ w=\min(g,v),\qquad K=\min(d,g/w),\qquad
+ s=|1-1/\alpha|.
+ \label{eq:params}
+\end{equation}
+Then $1\le K\le d$ and $0\le s\le1$ for $1/2\le\alpha\le\infty$. Introduce the continuous function
+\begin{equation}
+ \Phi_s(K)=1+\begin{cases}
+ (K^s-1)/s,&s>0,\\
+ \ln K,&s=0.
+ \end{cases}
+\end{equation}
+Our first result is the uniform two-sided bound
+\begin{equation}
+ c w\Phi_s(K)\le\R_\alpha(g,v,d)\le Cw\Phi_s(K),
+ \label{eq:uniform}
+\end{equation}
+with positive numerical constants $c,C$ independent of all parameters, including the index and ancillary dimensions. If $d=1$ or either strength cap vanishes, the rate is zero.
+
+Our second result is an asymptotically sharp refinement. Along any sequence of allowed caps and indices for which $K\to\infty$ and $s\ln K\to u\in[0,\infty)$,
+\begin{equation}
+ \boxed{\displaystyle
+ \frac{\R_\alpha(g,v,d)}{2w\ln K}\ \longrightarrow\
+ \frac{\sinh u}{u}.}
+ \label{eq:crossover}
+\end{equation}
+The right-hand side is one at $u=0$. In particular,
+\begin{equation}
+ \R_1(g,v,d)=2w\ln K+O(w\ln\ln K).
+ \label{eq:von}
+\end{equation}
+Thus the coefficient of the leading logarithm is exactly two. For any fixed $\alpha\ne1$ in the stated range the growth is instead $\Theta_\alpha(wK^s)$, including the endpoints. The results concern a supremum under simultaneous caps, not the rate of every individual interaction.
+
+When $g\ge dv$ and $w=v$, Eq.~(\ref{eq:von}) recovers the dimension dependence of standard SIE and its asymptotic coefficient, consistent with the recent bound of Ref.~\cite{Stottmeister}. In the intermediate regime $v<g<dv$, the dimension in the logarithm is replaced by $g/v$. For example, $g=\ln d$ and $v=1$ yield
+\begin{equation}
+ \lim_{d\to\infty}\frac{\R_1(\ln d,1,d)}{\ln\ln d}=2 .
+ \label{eq:pc}
+\end{equation}
+This is parametrically smaller than either the standard dimension-based bound or the linear SE-strength bound evaluated separately.
+
+\textit{Compression and interpolation.---}
+The effective dimension enters through two compatible operator-norm estimates. A matrix-unit expansion of $V$ on its smaller interacting factor shows that its action on a local product input creates at most $d^2$ Schmidt coefficients. Cauchy--Schwarz and Eq.~(\ref{eq:se}) therefore imply
+\begin{equation}
+ \mathcal J(H\phi)\le G\mathcal J(\phi),\qquad
+ G=\min(g,dv)=wK ,
+ \label{eq:nuclear}
+\end{equation}
+for arbitrary $\phi$, using its Schmidt expansion.
+
+At the instant of interest take the positive Schmidt coefficients $\lambda_i$ of $\psi$, with $\sum_i\lambda_i^2=1$, and define
+$M_{ij}=\langle a_i b_i|H|a_j b_j\rangle$.
+The matrix $M$ is Hermitian. Nuclear-norm duality applied to $H|a_jb_j\rangle$ bounds each absolute column sum of $M$ by $G$; Hermiticity gives the row bound. Compression of $H$ and the Schur test give
+\begin{equation}
+ \|M\|_{2\to2}\le w,\qquad
+ \|M\|_{1\to1},\|M\|_{\infty\to\infty}\le wK.
+ \label{eq:compression}
+\end{equation}
+Crucially these estimates do not involve the Schmidt rank of $\psi$.
+
+For positive $x_i$ with $\sum_i x_i^2=1$, introduce
+\begin{equation}
+ F(z)=\sum_{ij}x_i^{1+z}M_{ij}x_j^{1-z}.
+ \label{eq:F}
+\end{equation}
+On the imaginary axis the expression is a quadratic form in a unit vector, bounded by $w$. On $\operatorname{Re}z=\pm1$, the absolute row or column sum bounds it by $wK$. The three-lines theorem gives
+\begin{equation}
+ |F(z)|\le wK^{|\operatorname{Re}z|},\qquad
+ |\operatorname{Re}z|\le1.
+ \label{eq:strip}
+\end{equation}
+For $1/2<\alpha<\infty$, $\alpha\ne1$, choose $x_i=\lambda_i^\alpha/(\sum_j\lambda_j^{2\alpha})^{1/2}$ and $z=1-1/\alpha$. Differentiation of the entropy gives
+\begin{equation}
+ |E_\alpha'|=\frac{2}{s}|\operatorname{Im} F(z)|.
+ \label{eq:deriv}
+\end{equation}
+For $\alpha=1$ choose $x_i=\lambda_i$; then $E_1'=-2\operatorname{Im}F'(0)$. These expressions remain valid at rank-deficient states, as initially vanishing eigenvalues of $\rho_A$ grow at most quadratically in time. The endpoints are controlled separately using the nuclear and spectral norms of the amplitude matrix \cite{SM}.
+
+Since $F(0)$ is real, a Cauchy estimate in a disk of radius $(1+\ln K)^{-1}$ controls the imaginary part by $O(ws(1+\ln K))$ for $s(1+\ln K)\le1/2$. Outside this neighborhood, Eq.~(\ref{eq:strip}) gives the upper bound $2wK^s/s$. The two estimates combine into the uniform upper bound in Eq.~(\ref{eq:uniform}). The endpoint estimates are $|E_{1/2}'|,|E_\infty'|\le2wK$.
+
+\textit{Sharp crossover.---}
+To extract the exact coefficient, write $c_{ij}=x_ix_j M_{ij}$ and $q_{ij}=\ln(x_i/x_j)$, so $F(z)=\sum_{ij}c_{ij}e^{zq_{ij}}$. Equation~(\ref{eq:compression}) implies
+\begin{equation}
+ \sum_{ij}|c_{ij}|e^{|q_{ij}|}\le 2wK .
+ \label{eq:moment}
+\end{equation}
+Truncate to frequencies $|q_{ij}|\le L$ and denote the resulting function by $F_L$. It satisfies $\sup_y|F_L(iy)|\le w+2wKe^{-L}$. The classical Bernstein inequality for bounded entire functions of exponential type \cite{Frappier}, applied iteratively to $F_L(iy)$, bounds its $n$th derivative at zero by $L^n(w+2wKe^{-L})$. Moreover, $F_L(-s)=\overline{F_L(s)}$ for real $s$, by Hermiticity. Only the odd Taylor coefficients contribute to the imaginary part:
+\begin{equation}
+ |\operatorname{Im}F_L(s)|\le
+ (w+2wKe^{-L})\sinh(Ls).
+\end{equation}
+For $s<1$ and $L\ge(1-s)^{-1}$, Eq.~(\ref{eq:moment}) gives the tail bound
+\begin{equation}
+ |\operatorname{Im}(F-F_L)(s)|
+ \le 2wKsLe^{-(1-s)L}.
+\end{equation}
+Taking $L=\ln K+\ln\ln K$ for sufficiently large $K$, these inequalities yield the upper limit in Eq.~(\ref{eq:crossover}); at $s=0$ the corresponding derivative bound gives Eq.~(\ref{eq:von}). The tail is uniformly negligible relative to $w\ln K$ in the crossover window after division by $s$. This argument controls the varying-index limit rather than extrapolating a fixed-index estimate.
+
+\textit{Matching interactions.---}
+For the converse, choose $k=\lfloor\min(d/2,g/w)\rfloor$, so $k\ge K/4$. Attach a two-level flag and a $k$-dimensional register to each interacting party and a local $k$-dimensional ancilla. Let $S_k$ swap the two registers and $T=|11\rangle\langle00|+|00\rangle\langle11|$ act on the flags. The Hermitian interaction
+\begin{equation}
+ V=wT\otimes S_k
+\end{equation}
+has norm $w$ and SE strength $wk$: the upper bound follows from the register swap's Schmidt rank on product inputs, and equality is attained with a local maximally entangled register--ancilla pair on each side. Let $P$ be this product across the cut with flags $00$, and $Q=(V/w)P$. The latter has flags $11$ and $k^2$ equal Schmidt coefficients. The local supports of $P$ and $Q$ are disjoint and the interaction exchanges them.
+
+For $\psi_p=\sqrt{1-p}\,P+i\sqrt p\,Q$, the Schmidt probabilities are $1-p$ and $k^2$ copies of $p/k^2$, while $p'(0)=-2w\sqrt{p(1-p)}$. For finite $\alpha\ne1$ in the open index interval, choosing $p/(1-p)=k^{2(\alpha-1)/\alpha}$ gives
+\begin{equation}
+ |E_\alpha'|=2w\frac{\sinh(s\ln k)}{s}.
+ \label{eq:lower}
+\end{equation}
+At $\alpha=1$, $p=1/2$ gives $2w\ln k$. The endpoint rates $2wk$ are attainable with suitable initial states. For bounded $K$, a biased two-level superposition with $k=1$ supplies a uniform positive multiple of $w$ at every index \cite{SM}. Together these give Eq.~(\ref{eq:uniform}) and, since $\ln k=\ln K-O(1)$, saturate the limiting function in Eq.~(\ref{eq:crossover}).
+
+A complementary model illustrates the relevance of joint control beyond a flagged swap. For $m\ge2$ let $\Gamma_j$ be pairwise anticommuting Hermitian unitaries and $Z_j$ single-qubit Pauli operators on distinct qubits of the other party. The interaction
+\begin{equation}
+ V_m=m^{-1/2}\sum_{j=1}^m\Gamma_j\otimes Z_j
+\end{equation}
+satisfies $V_m^2=I$ and $\SE(V_m)=\sqrt m$. Local maximally entangled pairs map a product state to an orthogonal Schmidt state with $m$ equal weights. In the corresponding two-state subspace a balanced superposition has von Neumann entropy rate $\ln m$. Hence the optimal rate of this fixed interaction is $\ln m+O(\ln\ln m)$, instead of the separate norm--dimension and SE upper estimates of order $m$ and $\sqrt m$, respectively \cite{SM}.
+
+\textit{Application to state approximation.---}
+Consider an $N$-site chain initially in a product state. Assume that across each contiguous prefix cut, the cross-cut interaction obeys the same caps $g,v,d$; arbitrary terms within either side are allowed. At each instant the local terms can be removed by a product-unitary interaction picture. For $\alpha=1/(1+s)$ with $0<s\le1$, the rate bound yields
+\begin{equation}
+ E_\alpha(t)\le 2w|t|K^s/s .
+\end{equation}
+For descending Schmidt probabilities $p_j$, the discarded mass at bond dimension $D$ is bounded by $D^{-s}\exp(sE_\alpha)$, using $p_{D+1}^\alpha\le D^{-1}\sum_j p_j^\alpha$. The standard MPS approximation lemma \cite{VC,Kim} then gives a (not necessarily normalized) MPS $M_D$ satisfying
+\begin{equation}
+ \|\psi(t)-M_D\|^2\le 2N e^{2w|t|K^s}D^{-s}.
+ \label{eq:mps}
+\end{equation}
+The choice $s=1$ recovers the direct half-index estimate with $G=wK$, whereas $s=(1+\ln K)^{-1}$ gives the sufficient bond dimension
+\begin{equation}
+ D_*=\left\lceil(eK)^{\,2ew|t|+\ln(2N/\epsilon^2)}\right\rceil
+ \label{eq:bond}
+\end{equation}
+for error $\|\psi(t)-M_{D_*}\|\le\epsilon$ ($0<\epsilon<1$).
+For fixed $w|t|$, $N$, and $\epsilon$, this sufficient bound is polynomial in $K$, while direct half-index control gives an exponential-in-$K$ sufficient bound. One may take the smaller of the two estimates, or the exact maximal bond dimension. This comparison is about upper bounds, not a lower bound on simulation complexity. It does not establish an efficient algorithm for constructing the approximant.
+
+\textit{Conclusion.---}
+The entangling power of an interaction is controlled jointly by its energy scale and its ability to redistribute Schmidt weight. The effective dimension $K$ and the exact crossover in Eq.~(\ref{eq:crossover}) quantify their interplay, unifying the logarithmic von Neumann law with fixed-index R\'enyi power laws. The universal bound is independent of ancilla size and sharp in its parameter dependence. The MPS estimate exemplifies the practical effect of keeping both interaction strengths rather than treating them separately.
+
+\textit{Data availability.---}
+This work is analytical. The proof notes and source files are available at \url{https://github.com/youn34756-ship-it/PC-005536}. No experimental data are used.
+
+\textit{AI use disclosure (working draft).---}
+OpenAI ChatGPT (GPT-6.2) assisted with scientific reasoning, derivations, literature synthesis, and drafting under the contributor's direction. The registered special-case theorem has undergone machine verification; independent human verification of the extended analytic claims and final author approval of this disclosure remain necessary before journal submission.
+
+\begin{thebibliography}{9}
+\bibitem{Bravyi} S. Bravyi, Upper bounds on entangling rates of bipartite Hamiltonians, Phys. Rev. A \textbf{76}, 052319 (2007).
+\bibitem{VanAcoleyen} K. Van Acoleyen, M. Mari\"en, and F. Verstraete, Entanglement rates and area laws, Phys. Rev. Lett. \textbf{111}, 170501 (2013).
+\bibitem{Shi} Z. D. Shi, Bounds on R\'enyi entropy growth in many-body quantum systems, Phys. Rev. A \textbf{109}, 042404 (2024).
+\bibitem{VC} F. Verstraete and J. I. Cirac, Matrix product states represent ground states faithfully, Phys. Rev. B \textbf{73}, 094423 (2006).
+\bibitem{Kim} D. Kim, Y. Kimura, H. Mackay, Y. Mitsuhashi, H. Nishikawa, C. Rubiliani, C. Shang, A. Ukai, and T. Kuwahara, Spectral small-incremental entangling: Breaking quasipolynomial complexity barriers in long-range interacting systems, Phys. Rev. X \textbf{16}, 041035 (2026); arXiv:2509.12014.
+\bibitem{Stottmeister} A. Stottmeister, Sharp quantum entropy mixing rates and the operator layer cake theorem, arXiv:2609.39814 (2026).
+\bibitem{SM} See Supplemental Material for derivative regularity, uniform estimates, endpoint rates, the crossover proof, and the explicit model.
+\bibitem{Frappier} C. Frappier, Inequalities for entire functions of exponential type, Can. Math. Bull. \textbf{27}, 463 (1984).
+\end{thebibliography}
+\end{document}

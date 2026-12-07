@@ -1,0 +1,123 @@
+\documentclass[aps,prl,onecolumn,preprint,nofootinbib]{revtex4-2}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\SE}{\overline{\mathcal J}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\R}{\mathcal R}
+\begin{document}
+\title{Supplemental Material: Universal Crossover and Optimal Bounds on Quantum Entanglement Rates}
+\author{Jing-Hong Han}
+\affiliation{Department of Applied Physics, College of Science, China Agricultural University, Beijing 100083, China}
+\maketitle
+\setcounter{equation}{0}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\section{Norm estimates and Schmidt compression}
+All Hilbert spaces are finite dimensional; ancillary dimensions are arbitrary. Represent a vector by its amplitude matrix $X$ in orthonormal product bases, so that $\mathcal J(X)=\|X\|_1$ is the nuclear norm and its Euclidean norm equals $\|X\|_2$ in Schatten notation. For a product input $x\otimes y$, a matrix-unit expansion on the smaller interacting factor gives at most $d_0^2$ product summands of the output, where $d_0=\min(\dim A_0,\dim B_0)$. Thus
+\begin{equation}
+ \mathcal J(H(x\otimes y))\le d_0\|H(x\otimes y)\|_2
+ \le dv\|x\|\|y\|.
+\end{equation}
+By the SE cap and linearity the same bound with $G=\min(g,dv)$ applies. Expanding arbitrary $X$ in its Schmidt basis proves $\mathcal J(HX)\le G\mathcal J(X)$. By self-adjointness of the linear action of $H$ with respect to the Hilbert--Schmidt inner product, duality gives $\|HX\|_{\mathrm{op}}\le G\|X\|_{\mathrm{op}}$.
+
+For the state $\psi=\sum_i\lambda_i a_i\otimes b_i$, keep only positive $\lambda_i$ and choose phases $c_i$ so that $\overline c_i M_{ij}=|M_{ij}|$ at fixed $j$. The amplitude matrix of $\sum_i c_i a_i\otimes b_i$ has operator norm one. Nuclear/operator duality yields $\sum_i |M_{ij}|\le\mathcal J(H(a_j\otimes b_j))\le G$. Hermiticity yields the same row sum bound. For any vector $z$,
+\begin{equation}
+ \sum_i|\sum_jM_{ij}z_j|^2
+ \le \sum_i(\sum_j|M_{ij}|)(\sum_j|M_{ij}||z_j|^2)
+ \le G^2\|z\|_2^2.
+\end{equation}
+Compression to an orthonormal subspace also gives $\|M\|_{2\to2}\le v$. Hence $\|M\|_{2\to2}\le\min(v,G)=w$, independently of the total Schmidt rank.
+
+\section{Existence of derivatives}
+Write the amplitude matrix as $X(t)=X(0)+t\dot X(0)+O(t^2)$ and $\rho(t)=X(t)X(t)^\dagger$. The ordered eigenvalues of $\rho(t)$ move by $O(|t|)$ from their initial values. By min--max on $\ker X(0)^\dagger$, those initially zero are $O(t^2)$: for $u$ in that kernel, $\langle u,\rho(t)u\rangle=\|X(t)^\dagger u\|^2=O(t^2)\|u\|^2$ uniformly on its unit sphere.
+
+For $f(x)=x^\alpha$ with $\alpha>1/2$, or $f(x)=-x\ln x$ extended continuously at zero, take a real polynomial $P$ agreeing with $f,f'$ at all distinct positive eigenvalues of $\rho(0)$ and with $P(0)=P'(0)=0$. Finite Hermite interpolation ensures existence. For each positive eigenvalue the difference $f-P$ is $O(t^2)$; for eigenvalues initially zero it is $o(|t|)$, including the logarithmic case. Hence $\frac{d}{dt}\Tr f(\rho(t))|_{0}=\Tr[P'(\rho(0))\rho'(0)]$ by differentiating polynomial powers under the trace. No differentiability of eigenvectors or nondegeneracy is required.
+
+With $\dot\psi=-iH\psi$, direct differentiation gives $\rho'_{ii}=2\lambda_i\operatorname{Im}\sum_jM_{ij}\lambda_j$. Setting $Z_\alpha=\sum_i\lambda_i^{2\alpha}$, we obtain
+\begin{align}
+ E_\alpha'&=\frac{2\alpha}{(1-\alpha)Z_\alpha}
+ \operatorname{Im}\sum_{ij}\lambda_i^{2\alpha-1} M_{ij}\lambda_j,
+ \quad 1/2<\alpha<\infty,\ \alpha\ne1,\\
+ E_1'&=-4\operatorname{Im}\sum_{ij}\lambda_i\lambda_jM_{ij}\ln\lambda_i.
+\end{align}
+The constant contribution in the von Neumann derivative vanishes since $\lambda^T M\lambda$ is real.
+
+For $\alpha=1/2$ and $\infty$, the entropy is $2\ln\|X(t)\|_1$ and $-2\ln\|X(t)\|_{\mathrm{op}}$, respectively. For either norm $\mathcal N$, the convex function $\mathcal N(X(0)+t\dot X(0))$ has a finite right derivative at zero, since it is Lipschitz. The $O(t^2)$ remainder changes it by $O(t^2)$. Our induced norm estimates give $|\partial_t^+\mathcal N(X(t))|\le G\mathcal N(X(0))$. The logarithm is well defined at the nonzero normalized state, and both endpoint absolute rates are at most $2G$.
+
+\section{Uniform bound in the R\'enyi index}
+For $F(z)=\sum_{ij}x_i^{1+z}M_{ij}x_j^{1-z}$, with positive $x_i$ and $\sum_i x_i^2=1$, we have $F(0)\in\mathbb R$ and $F(-\overline z)=\overline{F(z)}$. On $\operatorname{Re}z=0$ it is a unit-vector quadratic form and on $\operatorname{Re}z=\pm1$ it is bounded in modulus by $G$. The finite exponential sum is bounded on these closed strips, so the three-lines theorem gives $|F(z)|\le wK^{|\operatorname{Re}z|}$ on $|\operatorname{Re}z|\le1$. For $\alpha\ne1$ in the open interval, use $x_i=\lambda_i^\alpha/\sqrt{Z_\alpha}$ and $z=1-1/\alpha$. The rate is $2|\operatorname{Im}F(z)|/s$ for $s=|z|$. For the von Neumann index, $x_i=\lambda_i$ and the rate is $2|\operatorname{Im}F'(0)|$.
+
+Set $a=\ln K$ and $r=(1+a)^{-1}$. The Taylor coefficients $b_n$ of $F$ satisfy $|b_n|\le ew/r^n$ by Cauchy's inequality. If $s\le r/2$, then $|\operatorname{Im}F(s)|\le|F(s)-F(0)|\le 2ew s/r$. For $s=0$, Cauchy's derivative estimate bounds the von Neumann rate by $2ew/r$. Thus for small $s$, the rate is $O(w(1+a))=O(w\Phi_s(K))$. If $s>r/2$ and $a\ge1$, then $sa>1/4$ and $K^s/(K^s-1)\le(1-e^{-1/4})^{-1}$. The strip estimate is therefore $O(w(K^s-1)/s)$. If $s>r/2$ and $a<1$, then $s>1/4$, $K^s\le e$, and the rate is $O(w)$. At either endpoint $s=1$ the bound is $2wK=2w\Phi_1(K)$. This proves a single upper constant, independent of all parameters.
+
+\section{Flagged-swap construction and uniform lower bound}
+Take $k=\lfloor\min(d/2,g/w)\rfloor$. Because $\min(d/2,g/w)\ge1$, the floor loses at most a factor two, and $k\ge K/4$. Use flags of dimension two, registers of dimension $k$ and local ancillas of dimension $k$. Put $T=|11\rangle\langle00|+|00\rangle\langle11|$ and $V=wT\otimes S_k$, with $S_k$ the register swap. For arbitrary product input including extra local ancillas write $x=|0\rangle x_0+|1\rangle x_1$ and $y=|0\rangle y_0+|1\rangle y_1$. The swap maps each $x_j\otimes y_j$ into at most $k^2$ Schmidt components, so
+\begin{equation}
+ \mathcal J(V(x\otimes y))\le wk\sum_{j=0}^1\|x_j\|\|y_j\|\le wk.
+\end{equation}
+Equality follows by taking flags zero and each register in a normalized maximally entangled state with its own ancilla. This state $P$ is product across the cut. After $V/w$ acts, $Q=(V/w)P$ has flags one and $k^2$ equal Schmidt coefficients $1/k$ (the local Schmidt vectors are the register--ancilla basis pairs with the two labels exchanged across the cut). Also $HP=wQ,HQ=wP$.
+
+For $\psi_p=\sqrt{1-p}P+i\sqrt p\,Q$, the weight of $Q$ at time $t$ is $p(t)=(\sqrt p\cos wt-\sqrt{1-p}\sin wt)^2$. Its derivative at zero is $-2w\sqrt{p(1-p)}$. The flags ensure the reduced-state nonzero spectrum comprises $1-p(t)$ and $k^2$ copies of $p(t)/k^2$. In particular
+\begin{align}
+ E_\alpha(p)&=\frac{\ln[(1-p)^\alpha+k^{2(1-\alpha)}p^\alpha]}{1-\alpha},\\
+ E_1(p)&=-(1-p)\ln(1-p)-p\ln p+2p\ln k.
+\end{align}
+Balancing the two contributions inside the logarithm, by taking $p/(1-p)=k^{2(\alpha-1)/\alpha}$, gives
+\begin{equation}
+ |E_\alpha'|=\frac{2w}{s}\sinh(s\ln k).
+\end{equation}
+For $\alpha=1$, take $p=1/2$ to get $2w\ln k$. For $\alpha=1/2$, take $p=0$: for small positive $t$, $\mathcal J(\psi(t))=\cos wt+k\sin wt$, giving right rate $2wk$. For $\alpha=\infty$ choose $p=k^2/(1+k^2)$. The maximal eigenvalue is initially degenerate, but at positive small $t$ it is $1-p(t)$, giving absolute right rate $2wk$.
+
+For $K\ge16$, $\ln k\ge a-\ln4\ge a/2$. If $0<s\le1$, put $A=sa$ and $B=s\ln k$. Since $B\ge A/2$ and $A-B\le\ln4$,
+\begin{equation}
+ \frac{\sinh B}{\sinh A}
+ =e^{B-A}\frac{1-e^{-2B}}{1-e^{-2A}}\ge\frac18.
+\end{equation}
+Moreover $\sinh A\ge(K^s-1)/2$ and $\sinh A/s\ge a$. The limiting relation at $s=0$ is $\ln k\ge a/2$. This proves the desired lower bound for large $K$, uniformly in the index. The endpoint formula $2wk$ gives the same conclusion directly. For $1\le K<16$, the function $\Phi_s(K)$ is bounded by $16$ (convexity of $K^s$ in $s$ gives $(K^s-1)/s\le K-1$). Use the same admissible model with $k=1$ and $p=1/4$. The absolute rate divided by $w$ is continuous and strictly positive on the compactified index interval $[1/2,\infty]$: for finite $\alpha\ne1$ the binary-entropy derivative is nonzero, at one its limit is $2\sqrt{p(1-p)}|\ln[(1-p)/p]|$, and at infinity it is $2\sqrt{p/(1-p)}$. Compactness gives a uniform positive minimum. This completes the uniform lower bound.
+
+\section{Exact crossover and logarithmic coefficient}
+The frequencies $q_{ij}=\ln(x_i/x_j)$ and coefficients $c_{ij}=x_ix_jM_{ij}$ satisfy
+\begin{align}
+ \sum_{ij}|c_{ij}|e^{|q_{ij}|}
+ &=\sum_{ij}|M_{ij}|\max(x_i^2,x_j^2)\\
+ &\le\sum_{ij}|M_{ij}|(x_i^2+x_j^2)\le2wK .
+\end{align}
+Let $F_L(z)$ retain only the terms with $|q_{ij}|\le L$. On the imaginary axis, $\sup_y|F_L(iy)|\le w+2wKe^{-L}$ by the omitted-weight bound. The function $y\mapsto F_L(iy)$ is entire of exponential type at most $L$ and bounded on the real line. Bernstein's classical inequality [C. Frappier, Can. Math. Bull. \textbf{27}, 463 (1984)] implies by iteration
+\begin{equation}
+ |F_L^{(n)}(0)|\le L^n(w+2wKe^{-L}).
+\end{equation}
+The cutoff is symmetric under interchange of $i,j$; thus $F_L(-s)=\overline{F_L(s)}$ for real $s$. Its even Taylor coefficients are real and odd coefficients purely imaginary. Summing the odd series gives $|\operatorname{Im}F_L(s)|\le(w+2wKe^{-L})\sinh(Ls)$ for $s\ge0$.
+
+The tail has the same symmetry, so its imaginary part is the imaginary part of $\sum_{|q|>L}c_{ij}\sinh(sq_{ij})$. Since $|\sinh(sq)|\le s|q|e^{s|q|}$ and $x e^{-(1-s)x}$ decreases for $x\ge1/(1-s)$, we obtain for $0<s<1$ and $L\ge1/(1-s)$
+\begin{equation}
+ |\operatorname{Im}(F-F_L)(s)|\le2wKsL e^{-(1-s)L}.
+\end{equation}
+The derivative version at $s=0$ is $|(F-F_L)'(0)|\le2wKLe^{-L}$ for $L\ge1$. Hence
+\begin{equation}
+ |E_\alpha'|\le
+ 2(w+2wKe^{-L})\frac{\sinh(Ls)}{s}+4wKLe^{-(1-s)L}
+\end{equation}
+and its continuous version at $s=0$ also holds for $E_1'$.
+Write $a=\ln K$ and take $L=a+\ln a$ for $a$ sufficiently large. If $sa\to u<\infty$ then $s\to0$, $L/a\to1$, $sL\to u$, and $Ke^{-L}=1/a$. Dividing the upper bound by $2wa$ gives a first term tending to $\sinh(u)/u$ and a second tending to zero, since $K e^{-(1-s)L}=e^{sL}/a$. This estimate is uniform over all admissible states and interactions and therefore bounds the supremum. For $s=0$ it gives $\R_1\le2wa+O(w\ln a)$.
+Conversely the flagged-swap lower bound divided by $2wa$ equals $(\ln k/a)\sinh(s\ln k)/(s\ln k)$, with the same continuous convention at zero. Since $\ln k=a+O(1)$, it has the required limit. At $s=0$, $\R_1\ge2wa-O(w)$, proving the quantitative logarithmic statement.
+
+\section{Clifford interaction}
+Take $m\ge2$ pairwise anticommuting Hermitian unitaries $\Gamma_j$ in a Clifford representation of dimension $2^{\lceil m/2\rceil}$ (a smaller representation also suffices). Let $Z_j$ act on the $j$th qubit of an $m$-qubit register. Since the $Z_j$ commute, cross terms in $V_m^2$ cancel and $V_m^2=I$. The triangle inequality for $\mathcal J$ bounds $\SE(V_m)$ by $\sqrt m$. Each of the $\Gamma_j$ is traceless by anticommutation with another generator, and the generators are mutually orthogonal in normalized Hilbert--Schmidt inner product. The $Z_j$ have the corresponding properties. Take $P$ to be the tensor product of local maximally entangled vectors with same-dimensional ancillas. The vectors $(\Gamma_j\otimes I)P_A$ form an orthonormal family orthogonal to $P_A$, and similarly for the $Z_j$ and $P_B$. Thus $Q=V_mP$ has $m$ equal Schmidt coefficients and supports locally orthogonal to those of $P$, giving equality $\SE(V_m)=\sqrt m$. Because $V_m Q=P$, the balanced superposition $(P+iQ)/\sqrt2$ has an exact von Neumann rate of magnitude $\ln m$ by the two-state calculation above with $k^2$ replaced by $m$. The interaction dimension is at least $\sqrt m$, so the upper bound at $g=\sqrt m$, $v=1$ has $w=1$, $K=\sqrt m$. This establishes the claimed asymptotic optimal rate for this family.
+
+\section{Matrix-product-state approximation}
+Across any prefix cut decompose the Hamiltonian into within-side terms plus the Hermitian cross interaction. Entropy is invariant under local unitary conjugation, so at each instant the local terms can be removed without changing the instantaneous derivative or the cross-interaction caps. The rate bounds hold at arbitrary instantaneous states. For a product initial state, the finite-index entropies are differentiable for $\alpha>1/2$ and continuous for all indices; the half-index logarithm of a matrix norm is locally Lipschitz and its right derivative obeys the same bound. Integrating the derivative (almost everywhere for the endpoint), $E_\alpha(t)\le 2w|t|K^s/s$ for $\alpha=1/(1+s)$, $0<s\le1$.
+
+For sorted probabilities $p_j$, $Z=\sum_j p_j^\alpha$, the bound $p_{D+1}^\alpha\le Z/D$ and monotonicity give
+\begin{equation}
+ \sum_{j>D}p_j=\sum_{j>D}p_j^\alpha p_j^{1-\alpha}
+ \le Z(Z/D)^{(1-\alpha)/\alpha}
+ =D^{-s}\exp(sE_\alpha).
+\end{equation}
+If the cut rank is at most $D$, the tail vanishes. Apply the standard finite-chain MPS approximation lemma (Verstraete and Cirac, Phys. Rev. B \textbf{73}, 094423 (2006); Kim et al., Phys. Rev. X \textbf{16}, 041035 (2026)), bounding the squared norm error by twice the sum of discarded Schmidt probabilities over cuts. This gives $2N e^{2w|t|K^s}D^{-s}$. To ensure this is at most $\epsilon^2$ it suffices that
+\begin{equation}
+ \ln D\ge [2w|t|K^s+\ln(2N/\epsilon^2)]/s .
+\end{equation}
+Take $s=(1+\ln K)^{-1}$, so $K^s\le e$, and round the resulting sufficient dimension upward. This yields the main-text estimate. The estimate is an existence bound on a state representation; it does not construct a polynomial-time algorithm.
+
+\section{Scope of formal verification}
+The official Physics Commons PC-5536 target is the sublogarithmic von Neumann rate in the regime $g=\ln d$, $v=1$. It was verified in Lean and accepted by the project with Machine-verified status (official issue \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/261}, verified submission commit \texttt{d9a18cf167a6}). The joint optimality, uniform index bounds, sharp coefficient, crossover function, and applications in this manuscript are additional analytical results. They are not certified by that official checker. This supplement presents the mathematical derivations of these extensions for independent assessment.
+\end{document}
