@@ -1,0 +1,149 @@
+\section{Thermal entanglement spectrum from real-time norm control}
+\label{sec:thermal}
+
+\subsection{Canonical purification and joint-resource theorem}
+Consider any finite-dimensional tensor product $A\otimes B$ with $H=H_A+H_B+V$. At inverse temperature $\beta>0$ (Boltzmann constant set to one), write $\rho_\beta=e^{-\beta H}/Z_\beta$, $Z_\beta=\Tr e^{-\beta H}$. In a product basis, the canonical purification is
+\begin{equation}
+ |\Psi_\beta\rangle=|\sqrt{\rho_\beta}\rangle\rangle
+ =Z_\beta^{-1/2}|e^{-\beta H/2}\rangle\rangle,
+\end{equation}
+where the double ket denotes vectorization on $AB A^*B^*$. The relevant cut is $AA^*:BB^*$, so $S_R(A:B)=E_1(\Psi_\beta)$ is the reflected entropy~\cite{DF}, not the physical subsystem thermal entropy or a measure of exclusively quantum mixed-state entanglement. The Schmidt coefficients are the normalized operator Schmidt coefficients of the square-root Gibbs operator. The familiar thermal mutual-information bound $I(A:B)\le2\beta\|V\|$ follows already from the free-energy variational principle~\cite{Wolf}; our objective is stronger control of the canonical purification's Schmidt tail.
+
+The spectral SIE approach does not directly apply to imaginary-time evolution, as noted in Ref.~\cite{Kim}, Secs.~II.5.3 and VIII.5. Instead, we use quantum belief propagation~\cite{Hastings,Capel} to express the derivative of the square-root Gibbs operator along a coupling path in terms of real-time evolution. We then apply joint Schatten-norm interpolation. No spectral gap, locality of $H_A,H_B$, low-rank decomposition of nested commutators, or adiabatic condition is required.
+
+\textbf{Theorem (joint-resource thermal spectrum).}
+Suppose $\|V\|\le v$, $\SE(V)\le g$ with $g\ge v>0$, and put $K_g=g/v$, $L_g=1+\ln K_g$. If the smaller interaction-support dimension is at most $d$, one may instead use $K_g=\min(d,g/v)$, because $\SE(V)\le d\|V\|$ by the Schmidt-rank bound on product inputs, including ancillas. For $g<v$, first replace $v$ by $g$, using $\|V\|\le\SE(V)$. Let
+\begin{equation}
+ s=\frac{\min(1,\pi/(2e\beta v))}{L_g},\qquad q=\frac2{1+s},\qquad \alpha=\frac1{1+s}.
+\end{equation}
+For the decreasing Schmidt probabilities $p_j$ of $\Psi_\beta$,
+\begin{align}
+ E_\alpha(\Psi_\beta)&\le(2e+1)\beta v/s,\label{eq:therm_renyi}\\
+ \delta_D^\beta=\sum_{j>D}p_j&\le\min\{1,e^{(2e+1)\beta v}D^{-s}\},\label{eq:therm_tail}\\
+ S_R(A:B)&\le C\beta v(1+\beta v)(1+\ln K_g).\label{eq:therm_entropy}
+\end{align}
+Here $C$ is a universal constant. For fixed $\beta v$ and single-cut error the sufficient rank is polynomial in $K_g$. If $V=0$, $\Psi_\beta$ is a product across the doubled cut and $S_R=0$. These are finite-dimensional statements, not statements about continuum quantum field theory.
+
+\subsection{Proof: interpolation and quantum belief propagation}
+For a vector $\phi$ denote the Schatten $q$ norm of its amplitude matrix by $\|\phi\|_{(q)}$, and for a linear map on vectors use the induced norm $\|\cdot\|_{q\to q}$. These are distinct from the Schatten norm of the physical Hamiltonian matrix. Applying $V$ to the rank-one Schmidt summands of a vector and using the triangle inequality gives $\|V\|_{1\to1}\le g$. Since $\|V\|_{2\to2}\le v$, complex interpolation gives
+\begin{equation}
+ \|V\|_{q\to q}\le v^{1-s}g^s=vK_g^s,\quad q=2/(1+s).
+ \label{eq:therm_interp}
+\end{equation}
+The same holds on local ancillary extensions and for the total transpose in a product basis, by complex conjugation. Use the path $H(\lambda)=H_A+H_B+\lambda V$, $0\le\lambda\le1$. Choose $s_0=1/L_g$, $q_0=2/(1+s_0)$. Then $\|V\|_{q_0\to q_0}\le ev$. The local interaction picture is isometric for all these Schatten norms, so the integral equation for the propagator and Gronwall give $\|e^{-itH(\lambda)}\|_{q_0\to q_0}\le e^{ev|t|}$. Interpolating this map with its Hilbert-space isometry at $q=2$ gives, for $0<s\le s_0$,
+\begin{equation}
+ \|e^{-itH(\lambda)}\|_{q\to q}\le e^{a|t|},\qquad a=evsL_g.
+ \label{eq:therm_prop}
+\end{equation}
+This argument only needs joint norm interpolation; it is independent of the proof of the exact crossover function.
+
+Put $b=\beta/2$, $P_\lambda=e^{-bH(\lambda)}$, and define
+\begin{align}
+ Q_\lambda&=\int_{\mathbb R} f_b(t)e^{-itH(\lambda)}V e^{itH(\lambda)}\,dt,\\
+ f_b(t)&=\frac{2}{\pi b}\ln\coth\left(\frac{\pi|t|}{2b}\right),\quad t\ne0.
+\end{align}
+The kernel is even, nonnegative and integrable, with Fourier transform
+\begin{equation}
+ \int_{\mathbb R} f_b(t)e^{-i\omega t}dt
+ =\frac{\tanh(b\omega/2)}{b\omega/2}
+\end{equation}
+and value one at zero frequency. Indeed $\ln\coth(x/2)=2\sum_{n\ge0}e^{-(2n+1)x}/(2n+1)$. Equivalently $f_b$ is a mixture of normalized two-sided exponential densities with rates $r_n=(2n+1)\pi/b$ and weights $8/[\pi^2(2n+1)^2]$. The transform follows by integrating this series (or the partial-fraction expansion of $\tanh$).
+
+In the energy eigenbasis of $H(\lambda)$, Duhamel's formula has entries $-b V_{ij}\int_0^1 e^{-b[(1-u)E_i+u E_j]}du$, including the continuous limit at coincident energies. Comparing with the Fourier multiplier above gives the standard QBP identity
+\begin{equation}
+ \partial_\lambda P_\lambda=-\frac b2\{P_\lambda,Q_\lambda\}.
+ \label{eq:therm_qbp}
+\end{equation}
+The chosen $s$ ensures $2a\le\pi/\beta=r_0/2$. Each exponential density therefore has exponential moment $r_n/(r_n-2a)\le2$. By Eqs.~(\ref{eq:therm_interp}) and (\ref{eq:therm_prop}),
+\begin{equation}
+ \|Q_\lambda\|_{q\to q}\le ev\int f_b(t)e^{2a|t|}dt\le2ev.
+\end{equation}
+Left and right multiplication on $P_\lambda$ vectorize to actions on the physical and auxiliary copies, respectively, with the latter using $Q_\lambda^T$. Both obey the same induced norm estimate. Thus Eq.~(\ref{eq:therm_qbp}) and Gronwall give
+\begin{equation}
+ \||P_1\rangle\rangle\|_{(q)}\le e^{e\beta v}\||P_0\rangle\rangle\|_{(q)}.
+\end{equation}
+At $\lambda=0$ the vectorized $P_0=e^{-bH_A}\otimes e^{-bH_B}$ is product across $AA^*:BB^*$, hence its Schatten $q$ norm equals its Hilbert-space norm $\sqrt{Z_\beta(0)}$. Normalization is essential: $|\partial_\lambda\ln Z_\beta(\lambda)|=\beta|\Tr[V\rho_\beta(\lambda)]|\le\beta v$. Consequently
+\begin{equation}
+ \|\Psi_\beta\|_{(q)}\le e^{(e+1/2)\beta v}.
+\end{equation}
+Using $E_{1/(1+s)}=(2/s)\ln\|\Psi_\beta\|_{(q)}$, monotonicity of Renyi entropy in its index, and the Schmidt-tail inequality $\sum_{i>D}p_i\le D^{-s}\|\Psi_\beta\|_{(q)}^2$, we obtain Eqs.~(\ref{eq:therm_renyi})--(\ref{eq:therm_entropy}).
+
+\subsection{Sharp logarithmic dependence}
+For the explicit anticommuting Pauli interaction of the previous sections, let $H=V_m=(J/\sqrt m)\sum_{j=1}^m\Gamma_j\otimes Z_j$, $\Gamma_j=Z_1\cdots Z_{j-1}X_j$, with no additional local terms. Then $V_m^2=J^2I$, $\|V_m\|=J$, and $\SE(V_m)=J\sqrt m$. In particular
+\begin{equation}
+ e^{-\beta V_m/2}=\cosh(\beta J/2)I-\frac{\sinh(\beta J/2)}{J}V_m.
+\end{equation}
+On both sides the identity and the corresponding $m$ Pauli strings are orthogonal in the Hilbert--Schmidt inner product. The normalized canonical purification therefore has probabilities $1-p$ and $m$ copies of $p/m$, where
+\begin{equation}
+ p=\frac{1-\operatorname{sech}(\beta J)}2,\qquad
+ S_R=h_2(p)+p\ln m=2p\ln K_g+O(1),\quad K_g=\sqrt m.
+\end{equation}
+For fixed $\beta J>0$ the logarithmic dependence on $K_g$ is optimal in this class. A squared norm error $\epsilon^2<p$ requires rank $D\ge1+m(1-\epsilon^2/p)$, so polynomial rank dependence on $K_g$ is also necessary at sufficiently small fixed error. Neither result claims optimal temperature dependence. The accompanying script checks the exact probabilities and entropy for 16 choices ($m=1,\ldots,4$, $\beta J=0.5,1,2,4$; largest entropy error below $7\times10^{-16}$), and Eq.~(\ref{eq:therm_qbp}) in 32 random complex Hermitian cases against the matrix exponential Frechet derivative (largest relative residual below $8\times10^{-15}$).
+
+\subsection{Thermal tensor-network representation}
+For a chain of $N$ sites, group each physical site with its conjugate copy. If each prefix cut satisfies the same bounds $v,g$, the MPS approximation lemma gives a squared norm error at most $2N e^{(2e+1)\beta v}D^{-s}$. At fixed $v,g,\beta$ this is a polynomial sufficient bond dimension in $N/\epsilon$. The conclusion need not be polynomial in $N$ if the bounds themselves grow with $N$. For normalized purified approximants within vector error $\epsilon$, tracing out the copies gives trace-norm error at most $2\epsilon$ and a positive matrix-product operator of bond dimension at most $D^2$. Normalizing an unnormalized nonzero approximant increases vector error by at most a factor of two. All such results concern existence, not an efficient construction algorithm.
+
+\section{Random long-range spin chains}
+\label{sec:random_chain}
+
+\subsection{Dyadic shell estimates}
+Consider the finite open Ising chain with independent centered Gaussian couplings,
+\begin{equation}
+ H_N=\sum_{1\le i<j\le N}\frac{J_{ij}}{|i-j|^\eta}Z_iZ_j-h_x\sum_i X_i,\qquad J_{ij}\sim\mathcal N(0,J^2).
+ \label{eq:random_h}
+\end{equation}
+This is a disordered long-range model of the type studied by Rademaker and Abanin~\cite{RA}; their nonequilibrium/eigenstate questions are distinct from the Gibbs-state statement here. Assume $\eta>3/2$. We will obtain a dimension-uniform expected fixed-cut thermal reflected entropy and a high-probability polynomial bond dimension for the full real-time evolved state at fixed time. These are sufficient conditions for the stated disorder ensemble, not a critical exponent or a result for arbitrary nonrandom interactions.
+
+For the prefix cut $A=\{1,\ldots,k\}$ decompose the cross-cut interaction as $V=\sum_{R} V_R$, where $R=2^\ell$, $\ell\ge0$, and the shell contains pairs with $R\le j-i<2R$. Write $v_R=\|V_R\|$. At most $2R$ sites on each side occur, and at any distance $r$ at most $r$ pairs cross the cut. In the joint $Z$ basis, $v_R$ is the maximum absolute value over at most $2^{4R}$ Gaussian linear forms. Each has variance at most $C_\eta J^2R^{2-2\eta}$. Gaussian tails, the union bound, and tail integration give
+\begin{equation}
+ (\mathbb E v_R^2)^{1/2}\le C_\eta J R^{3/2-\eta}.
+ \label{eq:random_shell}
+\end{equation}
+Moreover $V_R=\sum_{i\in A_R}Z_i\otimes B_i$ has operator Schmidt rank at most $2R$. Its action on any normalized product vector, including arbitrary local ancillas, has Schmidt rank at most $2R$ and vector norm at most $v_R$. Hence $g_R=\SE(V_R)\le \sqrt{2R}\,v_R$. Joint interpolation gives
+\begin{equation}
+ \|V_R\|_{q\to q}\le(2R)^{s/2}v_R,\qquad q=2/(1+s).
+\end{equation}
+Choose once and for all $0<s_0\le1$ with $s_0<2\eta-3$, and set
+\begin{equation}
+ W=\sum_R(2R)^{s_0/2}v_R,\qquad
+ B=C_\eta J\sum_{\ell\ge0}2^{\ell(3/2-\eta+s_0/2)}<\infty,
+\end{equation}
+where $C_\eta$ can be enlarged to absorb $2^{s_0/2}$. By Minkowski, $(\mathbb E W^2)^{1/2}\le B$, uniformly in $N,k$. This is the improvement over summing absolute interaction coefficients, which need not be bounded when $3/2<\eta\le2$. It is also essential not to substitute a bound on $\|V\|$ alone for a bound on $\SE(V)$.
+
+\subsection{Thermal fixed-cut area law}
+At $q_0=2/(1+s_0)$, the induced norm of the full cross-cut interaction is at most $W$, and so is its ordinary operator norm. The propagator interpolation argument gives $\|e^{-itH(\lambda)}\|_{q\to q}\le e^{W(s/s_0)|t|}$ for $s\le s_0$. Choose $s=s_0\min(1,\pi/(2\beta W))$ with $s=s_0$ at $W=0$. The proof of the thermal theorem with $W$ replacing $ev$ yields
+\begin{equation}
+ \delta_D^\beta\le\min(1,e^{3\beta W}D^{-s}),\qquad
+ S_R\le 3\beta W/s\le\frac{3\beta W}{s_0}(1+2\beta W/\pi).
+\end{equation}
+Taking expectations,
+\begin{equation}
+ \boxed{\sup_{N,k}\mathbb E S_R(A:B)\le\frac{3\beta}{s_0}(B+2\beta B^2/\pi)<\infty,\quad\eta>3/2.}
+ \label{eq:random_area}
+\end{equation}
+This is a disorder-averaged area law for the canonical purification across a specified cut, not a uniform deterministic bound on every cut of every realization. The ordinary mutual-information area law would already follow from the average interaction norm. The new controlled quantity here is the Schmidt spectrum and its reflected entropy.
+
+\subsection{Polynomial full-chain representation of real-time evolution}
+The same shell decomposition provides a direct dynamical application. As a function of the independent standard Gaussian variables $J_{ij}/J$, $W$ is Lipschitz with squared Lipschitz constant bounded by
+\begin{equation}
+ L_W^2=C_\eta J^2\sum_{\ell\ge0}2^{\ell(2-2\eta+s_0)}<\infty.
+\end{equation}
+Indeed the maximum of the absolute linear forms defining $v_R$ has Lipschitz constant at most the maximum Euclidean norm of their coefficient vectors, at most $C_\eta J R^{1-\eta}$. Distinct shells use disjoint coordinates, so the squared constants add after multiplication by $(2R)^{s_0/2}$. The Gaussian Lipschitz concentration inequality~\cite{Ledoux} gives $\mathbb E e^{uW}\le e^{uB+u^2 L_W^2/2}$, $u\ge0$.
+
+For an initial site-product state and fixed time $t$, $\|\psi(t)\|_{(q_0)}\le e^{W|t|}$ on each cut. Hence $\delta_D(t)\le e^{2W|t|}D^{-s_0}$. Take expectations and sum the cuts using the MPS approximation lemma; no independence between cuts is needed:
+\begin{equation}
+ \mathbb E\left[\inf_{\operatorname{bond}(M)\le D}\|\psi(t)-M\|^2\right]\le2N e^{2|t|B+2t^2L_W^2}D^{-s_0}.
+\end{equation}
+For $0<\epsilon,\zeta<1$, Markov's inequality guarantees, with disorder probability at least $1-\zeta$, an MPS of error at most $\epsilon$ whenever
+\begin{equation}
+ \boxed{D\ge\left(\frac{2N e^{2|t|B+2t^2L_W^2}}{\zeta\epsilon^2}\right)^{1/s_0}.}
+ \label{eq:random_mps}
+\end{equation}
+At fixed $J,t,\eta$, this sufficient rank is polynomial in $N,1/\epsilon,1/\zeta$. Compared with the sufficient exponent $\eta>2$ in Ref.~\cite{Kim} for general one-dimensional power-law interactions, this extends the range to $\eta>3/2$ for the specified independent centered Gaussian Ising couplings. This does not prove polynomial runtime to obtain the MPS, a deterministic statement for every sample, or polynomial growth when $t$ itself grows arbitrarily with system size.
+
+\subsection{What follows for the entire thermal chain}
+A union bound using Gaussian concentration gives, with probability at least $1-\zeta$, $W\le B_N=B+L_W\sqrt{2\ln(N/\zeta)}$ on all prefix cuts. Use $s_N=s_0\min(1,\pi/(2\beta B_N))$ in the thermal tail estimate to obtain a sufficient purified MPS rank
+\begin{equation}
+ \ln D\ge\frac{3\beta B_N+\ln(2N/\epsilon^2)}{s_N}.
+\end{equation}
+At fixed $\beta,J,\eta,\epsilon,\zeta$ this is $\exp[O((\ln N)^{3/2})]$, not a proved polynomial bound. The fixed-cut thermal area law and polynomial full-chain dynamical result must not be conflated. These analytical extensions require independent expert review and a comprehensive novelty check; no claim of priority for an unverified literature-wide comparison is made.
