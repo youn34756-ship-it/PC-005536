@@ -1,0 +1,155 @@
+\section{Gapped ground states: a logarithmic generalized area law}
+\label{sec:ground}
+
+\subsection{Boundary-adiabatic setting and result}
+
+The dynamical bounds alone do not bound ground-state entanglement: a constant Hilbert-space error after finite-time adiabatic evolution does not control entropy independently of dimension. We combine the joint rate with Gaussian energy filtering. Kim et al.~\cite{Kim}, Secs.~VII and X of arXiv:2509.12014v2, established a generalized area law under a boundary-adiabatic path and posed the problem of improving its cubic dependence on spectral-entangling strength divided by gap. The following result resolves a joint-resource regime with additional uniform operator-norm and path-speed control; it is not a proof of the unrestricted linear area-law conjecture.
+
+Let $H(\lambda)=H_A\otimes I+I\otimes H_B+V(\lambda)$, $0\le\lambda\le1$, on finite-dimensional parties of otherwise arbitrary size. Assume a $C^2$ path with unique ground state $\Omega_\lambda$ and uniform gap at least $\Delta>0$. Suppose $\|V(\lambda)\|\le v$, $\SE(V(\lambda))\le g$ and $g\ge v>0$ throughout. Write $K_g=g/v$ and $L_g=1+\ln K_g$. If the smaller interaction-support dimension is uniformly at most $d$, one may instead use $K_g=\min(d,g/v)$. If $g<v$, one may replace $v$ by $g$, since the SE bound on the induced nuclear norm and its self-adjoint dual imply $\|V\|\le\SE(V)$ by Schatten interpolation.
+
+Let $S_0=E_\infty(\Omega_0)$, and let $U_T$ denote the unitary evolution along the path for a time $T$ such that $|\langle\Omega_1|U_T|\Omega_0\rangle|\ge1/2$. The finite-dimensional adiabatic theorem with explicit gap dependence~\cite{JRS} ensures this for a sufficient time
+\begin{equation}
+ T=O\left(\frac{M_1+M_2}{\Delta^2}+\frac{M_1^2}{\Delta^3}\right),
+ \quad M_j=\sup_\lambda\|\partial_\lambda^j V(\lambda)\|,\quad j=1,2.
+\end{equation}
+For a linear path $V(\lambda)=\lambda V$, $M_1\le v$ and $M_2=0$.
+
+\textbf{Theorem (joint-resource ground-state bound).}
+Choose
+\begin{align}
+ s&=\frac{\min(1/2,\Delta/(4ev))}{L_g},\quad q=\frac{2}{1+s},\\
+ a&=2evsL_g\le\Delta/2,\quad
+ \kappa=\frac{s\Delta^2}{2(\Delta^2+2a^2)}\ge s/3,\quad
+ C_0=12\exp(S_0/2+aT).
+\end{align}
+For every integer $D\ge1$ there exists a possibly unnormalized vector $\Omega_{1,D}$ of Schmidt rank at most $D$ such that
+\begin{equation}
+ \boxed{\|\Omega_1-\Omega_{1,D}\|\le C_0D^{-\kappa}.}
+ \label{eq:gs_tail}
+\end{equation}
+Consequently,
+\begin{equation}
+ \boxed{E_1(\Omega_1)\le
+ \frac{2\ln C_0+1}{\kappa}+2\ln 2+\ln(\pi^2/6).}
+ \label{eq:gs_ent}
+\end{equation}
+The bound is $O[L_g(1+v/\Delta)(1+S_0+\Delta T)]$. In particular, for the linear path and $S_0=O(1)$,
+\begin{equation}
+ \boxed{E_1(\Omega_1)=O\left[(1+v/\Delta)^3
+ (1+\ln(g/v))\right].}
+ \label{eq:gs_area}
+\end{equation}
+All constants are independent of both party dimensions. For fixed $v/\Delta,S_0,\Delta T$ and target error, Eq.~(\ref{eq:gs_tail}) yields a sufficient Schmidt rank polynomial in $g/v$ as $g/v\to\infty$. This is an existence statement, not a runtime guarantee.
+
+\subsection{Proof by Schatten-norm control and energy filtering}
+
+For an amplitude matrix $X$ of a normalized vector and $\alpha=1/(1+s)$, $E_\alpha=(2/s)\ln\|X\|_q$. Use the interpolating exponential sum $F(z)$ from the joint rate proof. On the disk $|z|\le r=1/L_g$, the strip bound gives $|F(z)|\le ev$ and $F(0)$ is real. Cauchy's coefficient estimates give
+\begin{equation}
+ |\operatorname{Im}F(-s)|\le ev\sum_{n\ge1}(s/r)^n
+ \le2evsL_g=a,\qquad 0<s\le r/2.
+\end{equation}
+The entropy derivative formula thus implies $|\partial_t\ln\|X\|_q|\le a$. Local Hamiltonians contribute zero because local unitaries preserve all Schmidt coefficients. Normalization of the vector is immaterial because the Hilbert-space norm is conserved by unitary evolution. Write $\|\phi\|_{(q)}$ for the Schatten $q$ norm of its amplitude matrix. We have
+\begin{equation}
+ \|e^{-itH(\lambda)}\phi\|_{(q)}\le e^{a|t|}\|\phi\|_{(q)},
+ \qquad \|U_T\phi\|_{(q)}\le e^{aT}\|\phi\|_{(q)}.
+ \label{eq:gs_norm}
+\end{equation}
+This bound requires no control of $\|H_A\|$ or $\|H_B\|$.
+
+Write $E_j$ and $P_j=|\Omega_j\rangle\langle\Omega_j|$ for the endpoint ground energies and projections, $j=0,1$. For $\beta>0$ define the exact, untruncated Gaussian filter
+\begin{align}
+ F_j(\beta)&=e^{-\beta(H(j)-E_j)^2}\nonumber\\
+ &=\frac1{\sqrt{4\pi\beta}}\int_{\mathbb R}
+ e^{-t^2/(4\beta)}e^{-it(H(j)-E_j)}\,dt .
+\end{align}
+The spectral theorem gives $\|F_j\|\le1$, $\|F_j-P_j\|\le e^{-\beta\Delta^2}$. Since $q\ge1$, the triangle inequality and Eq.~(\ref{eq:gs_norm}) imply
+\begin{equation}
+ \|F_j\phi\|_{(q)}\le
+ \frac{\|\phi\|_{(q)}}{\sqrt{4\pi\beta}}\int_{\mathbb R}
+ e^{-t^2/(4\beta)+a|t|}\,dt
+ \le2e^{\beta a^2}\|\phi\|_{(q)}.
+\end{equation}
+There is no rank estimate on an infinite sum of time-evolved vectors; it is the Schatten norm that is controlled by the integral.
+
+Choose a normalized product vector $P$ with $|c_0|=|\langle\Omega_0|P\rangle|=e^{-S_0/2}$, which exists by the largest Schmidt coefficient. Let $c_1=\langle\Omega_1|U_T|\Omega_0\rangle$, $|c_1|\ge1/2$. Define
+\begin{equation}
+ \phi_\beta=(c_0c_1)^{-1}F_1(\beta)U_TF_0(\beta)P.
+\end{equation}
+Expand the two endpoint filters around $P_j$ and use their operator-norm contraction. The difference from $c_0c_1\Omega_1$ before division has norm at most $2e^{-\beta\Delta^2}$. Since $\|P\|_{(q)}=1$, this yields
+\begin{align}
+ \|\phi_\beta-\Omega_1\|&\le4e^{S_0/2-\beta\Delta^2},\\
+ \|\phi_\beta\|_{(q)}&\le8e^{S_0/2+aT+2\beta a^2}.
+\end{align}
+For any vector $\phi$ with decreasing Schmidt coefficients $\mu_i$, let $\phi_D$ denote the truncation to its first $D$ terms. The bound $\mu_{D+1}^q\le D^{-1}\sum_i\mu_i^q$ implies
+\begin{equation}
+ \|\phi-\phi_D\|^2=\sum_{i>D}\mu_i^2\le D^{-s}\|\phi\|_{(q)}^2.
+\end{equation}
+Therefore
+\begin{align}
+ \|\Omega_1-(\phi_\beta)_D\|
+ &\le4e^{S_0/2-\beta\Delta^2}
+ +8e^{S_0/2+aT+2\beta a^2}D^{-s/2}.
+\end{align}
+Balance the two exponential factors by setting $\beta=s\ln D/[2(\Delta^2+2a^2)]$. This proves Eq.~(\ref{eq:gs_tail}); $D=1$ follows trivially.
+
+For the ground-state entropy, let $p_i$ be its decreasing Schmidt probabilities and $I$ an integer random variable with probabilities $p_i$. Optimality of Schmidt truncation gives $\Pr(I>D)\le C_0^2D^{-2\kappa}$. Since $\lfloor e^x\rfloor\ge e^x/2$, integration of the probability tail gives
+\begin{equation}
+ \mathbb E\ln I=\int_0^\infty\Pr(I>e^x)\,dx
+ \le\ln2+\frac{\ln C_0+1/2}{\kappa}.
+\end{equation}
+Nonnegativity of the relative entropy against $r_i=i^{-2}/\zeta(2)$ implies $-\sum_i p_i\ln p_i\le2\mathbb E\ln I+\ln\zeta(2)$, proving Eq.~(\ref{eq:gs_ent}). No dimension-dependent entropy continuity inequality has been used. The displayed entropy scaling follows from $\kappa\ge s/3$ and $a\le\Delta/2$, and the linear-path result follows from the adiabatic time bound.
+
+\subsection{Sharpness: a spin-dressed fermionic star}
+
+Consider a center fermion orbital $0$ and $m$ outer orbitals in party $A$, and $m$ two-level spins in party $B$. Let $c_j,c_j^\dagger$ be canonical fermion operators, $n_j=c_j^\dagger c_j$, and $X_j,Z_j$ Pauli operators of the spins. Fix $\Delta_0>0$ and $0<J\le\Delta_0/2$. The model is
+\begin{align}
+ H_A&=\Delta_0\left(1-n_0+\sum_{j=1}^m n_j\right),\\
+ H_B&=\frac{\Delta_0}{2}\sum_{j=1}^m(I-X_j),\\
+ V&=\frac{J}{\sqrt m}\sum_{j=1}^m
+ (c_j^\dagger c_0+c_0^\dagger c_j)\otimes Z_j,\\
+ H(\lambda)&=H_A+H_B+\lambda V.
+ \label{eq:star}
+\end{align}
+This is a spin-dressed hopping model of a $\mathbb Z_2$-type form. We use the entire fermionic Fock space tensor the spin space, without imposing a further gauge-charge-sector projection. The bipartition is matter versus spins, not a spatial cut of a bounded-degree short-range lattice.
+
+In the joint $Z$ eigenbasis, each one-particle hopping block is a star adjacency matrix with eigenvalues $+J,-J$ and zeros. Occupation-number sums in the full Fock space therefore give $\|V\|=J$. Each hopping operator has norm one; the sum of product-operator norm bounds gives $\SE(V)\le J\sqrt m$. Let
+\begin{align}
+ P&=c_0^\dagger|\mathrm{vac}\rangle\otimes|+\rangle^{\otimes m},\\
+ Q_j&=c_j^\dagger|\mathrm{vac}\rangle\otimes Z_j|+\rangle^{\otimes m},
+ \qquad Q=m^{-1/2}\sum_j Q_j .
+\end{align}
+The two sets of local states of $Q$ are orthonormal and $VP=JQ$. Thus $\SE(V)=J\sqrt m$.
+
+At $\lambda=0$, $P$ is the unique ground state of energy zero, with first excited energy $\Delta_0$. Weyl's inequality gives the second eigenvalue $E_1(\lambda)\ge\Delta_0-\lambda J$; the trial vector $P$ gives $E_0(\lambda)\le0$. Hence the uniform gap is at least $\Delta_0-J\ge\Delta_0/2$, independent of $m$. The path derivatives have norms $J$ and zero, respectively, and $S_0=0$.
+
+The canonical anticommutation relations give $VQ=JP$, while $(H_A+H_B)Q=3\Delta_0Q$. The invariant span of $P,Q$ carries the matrix
+\begin{equation}
+ \begin{pmatrix}0&\lambda J\\\lambda J&3\Delta_0\end{pmatrix}.
+\end{equation}
+Its negative-energy eigenvector for $\lambda>0$ must be the full-space ground state because the second eigenvalue is positive. At the endpoint $\Omega_1=\sqrt{1-p}\,P-\sqrt p\,Q$ where
+\begin{equation}
+ p=\frac12\left(1-\frac{3\Delta_0}{\sqrt{9\Delta_0^2+4J^2}}\right).
+\end{equation}
+The local supports of $P$ and $Q$ are mutually orthogonal on both sides, so the Schmidt probabilities are $1-p$ and $m$ copies of $p/m$. The exact entropy is
+\begin{equation}
+ \boxed{E_1(\Omega_1)=h_2(p)+p\ln m,}
+ \qquad h_2(p)=-(1-p)\ln(1-p)-p\ln p.
+\end{equation}
+At fixed $J,\Delta_0$, $K_g=\sqrt m$ and $E_1=2p\ln K_g+O(1)$. This demonstrates the optimal logarithmic dependence on $K_g$ under the stated uniform controls, not optimality of the exponent in $v/\Delta$.
+
+The best rank-$D$ squared norm error is exactly $p[1-(D-1)/m]$ for $1\le D\le m+1$. If $\epsilon^2<p$, a vector with error at most $\epsilon$ therefore requires $D\ge1+m(1-\epsilon^2/p)=\Theta(K_g^2)$. A subpolynomial rank upper bound is not possible in this class at such fixed precision.
+
+\begin{table}[h]
+\centering
+\caption{Full Fock--spin numerical diagonalization ($J=0.5,\Delta_0=1$). The analytic entropy agrees with the numerical entropy at the displayed precision.}
+\begin{tabular}{rrrr}
+$m$& gap & numerical $E_1$ & analytic $E_1$\\ \hline
+1&0.874032&0.119310&0.119310\\
+2&0.932604&0.137095&0.137095\\
+3&0.953915&0.147499&0.147499\\
+4&0.964973&0.154880&0.154880\\
+5&0.971748&0.160605&0.160605
+\end{tabular}
+\end{table}
+
+These results connect the dynamical speed limit to static entanglement and approximability. The previous generalized area-law estimate based only on SE strength can be much larger when $g/v$ grows but the norm, gap and path derivatives remain controlled. If $v$ grows with $g$, the gap closes, or the path derivatives grow, the logarithmic estimate alone does not settle the original general area-law question. The proof and numerical model are analytical extensions of the registered PC-5536 theorem and require independent review.

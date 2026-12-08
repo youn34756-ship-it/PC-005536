@@ -1,4 +1,4 @@
-\documentclass[aps,prl,reprint,superscriptaddress,longbibliography,nofootinbib]{revtex4-2}
+\documentclass[aps,prl,preprint,superscriptaddress,longbibliography,nofootinbib]{revtex4-2}
 \usepackage{amsmath,amssymb}
 \usepackage[hidelinks]{hyperref}
 \newcommand{\SE}{\overline{\mathcal J}}
@@ -7,17 +7,17 @@
 \begin{document}
 \title{Universal Crossover and Optimal Bounds on Quantum Entanglement Rates}
 \author{Jing-Hong Han}
-\affiliation{Department of Applied Physics, College of Science, China Agricultural University, Beijing 100083, China}
+\affiliation{College of Science, China Agricultural University, Beijing 100083, China}
 \date{December 8, 2026}
 \begin{abstract}
-How rapidly can an interaction reshape the entanglement spectrum? We establish matching bounds on the maximal R\'enyi entanglement rate under simultaneous constraints on spectral-entangling strength, operator norm, and interaction dimension. The bounds are uniform in the R\'enyi index and independent of ancillary dimensions. Near the von Neumann index, the optimal rate exhibits an exact crossover governed by $\sinh u/u$, where $u$ is the product of the effective logarithmic dimension and the distance from index one. Explicit interactions attain the asymptotic bound. The joint estimate also yields polynomial rather than exponential dependence on effective dimension in a matrix-product-state approximation bound.
+How rapidly can an interaction reshape the entanglement spectrum? We establish matching bounds on the maximal R\'enyi entanglement rate under simultaneous constraints on spectral-entangling strength, operator norm, and interaction dimension. The bounds are uniform in the R\'enyi index and independent of ancillary dimensions. Near the von Neumann index, the optimal rate exhibits an exact crossover governed by $\sinh u/u$, where $u$ is the product of the effective logarithmic dimension and the distance from index one. Explicit interactions attain the asymptotic bound. The joint estimate yields polynomial rather than exponential dependence on effective dimension in a matrix-product-state approximation bound. Combining the joint rate with Gaussian energy filtering, we establish a logarithmic generalized area law and a polynomial sufficient Schmidt rank for gapped ground states connected by a uniformly controlled boundary-adiabatic path. A spin-dressed fermionic hopping model with a constant gap and interaction norm attains the logarithmic scaling.
 \end{abstract}
 \maketitle
 
 \textit{Introduction.---}
 Entanglement growth links the microscopic interactions of a quantum system to the complexity of its many-body dynamics. The small-incremental-entangling (SIE) theorem bounds the von Neumann entanglement rate by the interaction norm times the logarithm of its smaller local dimension, even in the presence of arbitrary local ancillas \cite{Bravyi,VanAcoleyen}. R\'enyi entropies provide information about the entanglement spectrum that the von Neumann entropy alone cannot resolve \cite{Shi,VC}. Recently, spectral SIE bounds were formulated in terms of the spectral-entangling (SE) strength, which controls all R\'enyi indices at least one half \cite{Kim}. The two approaches capture different features of an interaction: its operator norm measures its largest energy scale, whereas its SE strength also reflects the number of Schmidt channels it can populate. Their unification was identified as an open problem in Ref.~\cite{Kim}.
 
-Here we determine the optimal joint dependence on both strengths and the interaction dimension. The result identifies an effective dimension that can be much smaller than the physical dimension. More importantly, it resolves a nonuniform limit: fixed-index power-law bounds do not recover the logarithmic von Neumann law when the R\'enyi index approaches one as the effective dimension grows. We establish the exact asymptotic crossover, with no ancillary-dimension dependence, and demonstrate its consequences for state approximation.
+Here we determine the optimal joint dependence on both strengths and the interaction dimension. The result identifies an effective dimension that can be much smaller than the physical dimension. More importantly, it resolves a nonuniform limit: fixed-index power-law bounds do not recover the logarithmic von Neumann law when the R\'enyi index approaches one as the effective dimension grows. We establish the exact asymptotic crossover, with no ancillary-dimension dependence, and demonstrate its consequences for state approximation and the entanglement of gapped ground states. The ground-state application treats a joint-resource regime of the generalized area-law problem of Ref.~\cite{Kim}.
 
 \textit{Setting and main result.---}
 Consider a pure state on $A=A_0A'$ and $B=B_0B'$, evolving under a Hermitian interaction $V$ on $A_0B_0$, extended by identities on the arbitrary finite local ancillas $A',B'$. We write the extension as $H$ and set $\hbar=1$. Terms acting exclusively on $A$ or $B$ make no contribution to the instantaneous entropy rate. For an unnormalized vector $\phi$, let $\mathcal J(\phi)$ be the sum of its Schmidt coefficients. The SE strength is \cite{Kim}
@@ -152,7 +152,7 @@ A complementary model illustrates the relevance of joint control beyond a flagge
 \begin{equation}
  V_m=m^{-1/2}\sum_{j=1}^m\Gamma_j\otimes Z_j
 \end{equation}
-satisfies $V_m^2=I$ and $\SE(V_m)=\sqrt m$. Local maximally entangled pairs map a product state to an orthogonal Schmidt state with $m$ equal weights. In the corresponding two-state subspace a balanced superposition has von Neumann entropy rate $\ln m$. Hence the optimal rate of this fixed interaction is $\ln m+O(\ln\ln m)$, instead of the separate norm--dimension and SE upper estimates of order $m$ and $\sqrt m$, respectively \cite{SM}.
+satisfies $V_m^2=I$ and $\SE(V_m)=\sqrt m$. With an appropriate Pauli realization, an initially fully product state maps to an orthogonal Schmidt state with $m$ equal weights without ancillas. In the corresponding two-state subspace a balanced superposition has von Neumann entropy rate $\ln m$. Hence the optimal rate of this fixed interaction is $\ln m+O(\ln\ln m)$, instead of the separate norm--dimension and SE upper estimates of order $m$ and $\sqrt m$, respectively \cite{SM}.
 
 \textit{Application to state approximation.---}
 Consider an $N$-site chain initially in a product state. Assume that across each contiguous prefix cut, the cross-cut interaction obeys the same caps $g,v,d$; arbitrary terms within either side are allowed. At each instant the local terms can be removed by a product-unitary interaction picture. For $\alpha=1/(1+s)$ with $0<s\le1$, the rate bound yields
@@ -172,22 +172,26 @@ The choice $s=1$ recovers the direct half-index estimate with $G=wK$, whereas $s
 for error $\|\psi(t)-M_{D_*}\|\le\epsilon$ ($0<\epsilon<1$).
 For fixed $w|t|$, $N$, and $\epsilon$, this sufficient bound is polynomial in $K$, while direct half-index control gives an exponential-in-$K$ sufficient bound. One may take the smaller of the two estimates, or the exact maximal bond dimension. This comparison is about upper bounds, not a lower bound on simulation complexity. It does not establish an efficient algorithm for constructing the approximant.
 
+\input{dynamical_applications.tex}
+\input{ground_state.tex}
+
 \textit{Conclusion.---}
-The entangling power of an interaction is controlled jointly by its energy scale and its ability to redistribute Schmidt weight. The effective dimension $K$ and the exact crossover in Eq.~(\ref{eq:crossover}) quantify their interplay, unifying the logarithmic von Neumann law with fixed-index R\'enyi power laws. The universal bound is independent of ancilla size and sharp in its parameter dependence. The MPS estimate exemplifies the practical effect of keeping both interaction strengths rather than treating them separately.
+The entangling power of an interaction is controlled jointly by its energy scale and its ability to redistribute Schmidt weight. The effective dimension $K$ and the exact crossover in Eq.~(\ref{eq:crossover}) quantify their interplay, unifying the logarithmic von Neumann law with fixed-index R\'enyi power laws. The universal bound is independent of ancilla size and sharp in its parameter dependence. The MPS estimate exemplifies the practical effect of keeping both interaction strengths rather than treating them separately. In the gapped boundary-adiabatic regime, the same joint control gives an optimal logarithmic dependence of ground-state entanglement on the spectral-to-operator-norm ratio at fixed gap and path controls. The explicit spin-dressed star also requires polynomial Schmidt rank at fixed sufficiently small error. The result does not establish the unrestricted generalized area-law conjecture or an efficient classical algorithm.
 
 \textit{Data availability.---}
-This work is analytical. The proof notes and source files are available at \url{https://github.com/youn34756-ship-it/PC-005536}. No experimental data are used.
+This work is analytical, with reproducible full-Fock-space numerical checks of the explicit ground-state model. The proof notes, numerical script, and source files are available at \url{https://github.com/youn34756-ship-it/PC-005536}. No experimental data are used.
 
 \textit{AI use disclosure (working draft).---}
 OpenAI ChatGPT (GPT-6.2) assisted with scientific reasoning, derivations, literature synthesis, and drafting under the contributor's direction. The registered special-case theorem has undergone machine verification; independent human verification of the extended analytic claims and final author approval of this disclosure remain necessary before journal submission.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{Bravyi} S. Bravyi, Upper bounds on entangling rates of bipartite Hamiltonians, Phys. Rev. A \textbf{76}, 052319 (2007).
 \bibitem{VanAcoleyen} K. Van Acoleyen, M. Mari\"en, and F. Verstraete, Entanglement rates and area laws, Phys. Rev. Lett. \textbf{111}, 170501 (2013).
 \bibitem{Shi} Z. D. Shi, Bounds on R\'enyi entropy growth in many-body quantum systems, Phys. Rev. A \textbf{109}, 042404 (2024).
 \bibitem{VC} F. Verstraete and J. I. Cirac, Matrix product states represent ground states faithfully, Phys. Rev. B \textbf{73}, 094423 (2006).
 \bibitem{Kim} D. Kim, Y. Kimura, H. Mackay, Y. Mitsuhashi, H. Nishikawa, C. Rubiliani, C. Shang, A. Ukai, and T. Kuwahara, Spectral small-incremental entangling: Breaking quasipolynomial complexity barriers in long-range interacting systems, Phys. Rev. X \textbf{16}, 041035 (2026); arXiv:2509.12014.
 \bibitem{Stottmeister} A. Stottmeister, Sharp quantum entropy mixing rates and the operator layer cake theorem, arXiv:2609.39814 (2026).
+\bibitem{JRS} S. Jansen, M.-B. Ruskai, and R. Seiler, Bounds for the adiabatic approximation with applications to quantum computation, J. Math. Phys. \textbf{48}, 102111 (2007), doi:10.1063/1.2798382.
 \bibitem{SM} See Supplemental Material for derivative regularity, uniform estimates, endpoint rates, the crossover proof, and the explicit model.
 \bibitem{Frappier} C. Frappier, Inequalities for entire functions of exponential type, Can. Math. Bull. \textbf{27}, 463 (1984).
 \end{thebibliography}

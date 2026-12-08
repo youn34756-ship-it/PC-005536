@@ -1,0 +1,12 @@
+\section{Additional dynamical consequences}
+\label{sec:extra}
+For the anticommuting example take $\Gamma_j=Z_1\cdots Z_{j-1}X_j$ on $m$ spins in $A$ and $P=|0\rangle^{\otimes m}|+\rangle^{\otimes m}$. The $m$ local states $\Gamma_j|0\rangle^{\otimes m}$ and the $m$ states $Z_j|+\rangle^{\otimes m}$ are each orthonormal and orthogonal to their respective original local states. Since $V_m^2=I$, the evolved state has Schmidt probabilities $\cos^2 t$ and $m$ copies of $\sin^2 t/m$. Its entropy derivative at $t=\pi/4$ is $\ln m$. This realizes the sharp leading rate with no ancillas and an initially fully product state.
+
+\textit{Time to prepare Bell pairs.---} For two registers of $n$ qubits on each side, take $d=2^n$, $g=vn\ln2$, fixed $v>0$, and arbitrary local controls. The target $n$ Bell pairs have entropy $n\ln2$. The uniform rate bound gives the lower bound $\Omega(n/(v\ln n))$ on cross-cut interaction time. For sufficiently large $n$, let $r=\lfloor\log_2(n\ln2)\rfloor$; a swap of $r$-qubit registers with local reference registers has norm $v$ and SE strength at most $v2^r\le g$. Starting from local Bell pairs, swapping one half per side creates $2r$ cross-cut Bell pairs in time $\pi/(2v)$, up to local phases. Use disjoint blocks and a smaller final block, with local product and entangled reference registers prepared for free. This gives the matching $O(n/(v\ln n))$ scaling in the idealized control model (local ancillary storage allowed). The result concerns cross-cut interaction time, not total gate count or runtime.
+
+\textit{Crossover and truncation.---} For $\alpha=1/(1+s)$ and product initial state, the discarded Schmidt mass obeys $\delta_D(t)\le D^{-s}\exp(sR_\alpha |t|)$, with $\delta_D=\sum_{j>D}p_j$. Along $K\to\infty$, set $s=u/\ln K$, $D=\lceil K^b\rceil$, and $w|t|\to\tau$ finite. For each fixed $u>0$ the exact crossover gives
+\begin{equation}
+ \limsup_{K\to\infty}\delta_D(t)\le
+ \min\{1,\exp(2\tau\sinh u-bu)\}.
+\end{equation}
+For $\tau>0$ and $b>2\tau$ the optimizing $u$ is $\operatorname{arcosh}(b/(2\tau))$; otherwise for $b\ge0$ and $0<b\le2\tau$ use $u\downarrow0$. If $\tau=0$ the infimum for $b>0$ is zero. This is an upper envelope, not a lower bound on approximation error or a phase transition.
